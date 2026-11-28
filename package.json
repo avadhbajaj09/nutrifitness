@@ -17,6 +17,8 @@
     "test:black-friday": "tsx src/lib/__tests__/black-friday.test.ts",
     "test:stripe-bf": "tsx src/lib/__tests__/stripe-black-friday-checkout.test.ts",
     "test:ga4": "tsx src/lib/__tests__/ga4-checkout-tracking.test.ts",
+    "test:inventory": "tsx src/lib/__tests__/inventory-pos-remediation.test.ts",
+    "test:pg": "tsx scripts/verify-postgres-integration.ts",
     "import:woo": "tsx scripts/import-woocommerce.ts",
     "test:acceptance": "tsx scripts/verify-acceptance.ts",
     "check:sitemap": "tsx scripts/check-sitemap.ts",

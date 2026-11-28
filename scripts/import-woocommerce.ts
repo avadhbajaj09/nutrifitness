@@ -75,8 +75,8 @@ export async function importWooCommerce(options?: { allowProduction?: boolean; f
     throw new Error('DATABASE_URL environment variable is required to run importWooCommerce.');
   }
 
-  if (isProductionDatabase(DB_URL) && !options?.allowProduction && process.env.CONFIRM_PRODUCTION_IMPORT !== 'true') {
-    throw new Error('SAFETY BLOCK: Attempted to run importWooCommerce against production database without CONFIRM_PRODUCTION_IMPORT=true.');
+  if (isProductionDatabase(DB_URL)) {
+    throw new Error('SAFETY BLOCK: Running importWooCommerce against production database is strictly prohibited.');
   }
 
   if (!fs.existsSync(CSV_PATH)) {
@@ -587,23 +587,11 @@ export async function importWooCommerce(options?: { allowProduction?: boolean; f
 
     console.log(`Variants processed: ${insertedVariants} inserted, ${updatedVariants} updated.`);
 
-    // Update parent variable product overall stock
-    for (const [pId, totalStock] of parentStockSum.entries()) {
-      await client.query(
-        `INSERT INTO product_stock (product_id, variant_id, origin_id, quantity, is_active)
-         VALUES ($1, NULL, 'GENEVA', $2, true)
-         ON CONFLICT (product_id, COALESCE(variant_id, '00000000-0000-0000-0000-000000000000'::uuid), origin_id)
-         DO UPDATE SET quantity = EXCLUDED.quantity, is_active = true, updated_at = NOW()`,
-        [pId, totalStock]
-      );
-      await client.query(
-        `INSERT INTO product_stock (product_id, variant_id, origin_id, quantity, is_active)
-         VALUES ($1, NULL, 'PORTUGAL', 0, false)
-         ON CONFLICT (product_id, COALESCE(variant_id, '00000000-0000-0000-0000-000000000000'::uuid), origin_id)
-         DO UPDATE SET updated_at = NOW()`,
-        [pId]
-      );
-    }
+    // CRITICAL ARCHITECTURAL FIX: Do NOT insert parent rows (variant_id: NULL) into product_stock
+    // for variable products. Variable products store their stock strictly on variant rows.
+    // Derivation and triggers handle catalog visibility. Inserting parent stock rows creates
+    // duplicate stock records (the Nov 24 duplication defect).
+    console.log(`Variable product totals aggregated for ${parentStockSum.size} parents (parent rows omitted to prevent duplication).`);
 
     // ----------------------------------------------------
     // STEP 5: Audit Log entry

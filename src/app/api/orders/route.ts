@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getAdminSupabase } from '@/lib/supabase';
+import { executeInventoryTransaction } from '@/lib/inventory/transaction';
 import { sendOrderNotificationToAdmin, sendOrderConfirmationToCustomer } from '@/lib/email/resend';
 import fs from 'fs';
 import path from 'path';
@@ -201,14 +202,18 @@ export async function POST(req: Request) {
         .select()
         .single();
 
-      if (!error && data) {
+      if (error) {
+        console.error('[Orders API] Supabase insert failed:', error);
+        return NextResponse.json({ error: 'Erreur lors de l’enregistrement de la commande en base: ' + error.message }, { status: 500 });
+      }
+
+      if (data) {
         insertedRecord = supabaseRowToSaleRecord(data);
         isSupabaseOk = true;
-      } else {
-        console.warn('[Orders API] Supabase insert warning:', error);
       }
-    } catch (sbErr) {
-      console.error('[Orders API] Supabase insert failed:', sbErr);
+    } catch (sbErr: any) {
+      console.error('[Orders API] Supabase insert exception:', sbErr);
+      return NextResponse.json({ error: 'Erreur serveur lors de l’enregistrement: ' + (sbErr?.message || '') }, { status: 500 });
     }
 
     // Save also locally for instant local availability
@@ -270,19 +275,20 @@ export async function POST(req: Request) {
 
 export async function PATCH(req: Request) {
   try {
-    const { id, status, caller } = await req.json();
+    const body = await req.json();
+    const { id, status, caller } = body;
     if (!id || !status) {
       return NextResponse.json({ error: 'Données manquantes' }, { status: 400 });
     }
 
     const supabase = getAdminSupabase();
 
-    // Check if order is fulfilled by Omar team
+    let existingOrder: any = null;
     try {
-      let checkRes = await supabase.from('orders').select('id, order_number, fulfilled_by, shipping_address').eq('order_number', id);
-      let existingOrder = checkRes.data?.[0];
+      let checkRes = await supabase.from('orders').select('id, order_number, status, items, currency, fulfilled_by, shipping_address').eq('order_number', id);
+      existingOrder = checkRes.data?.[0];
       if (!existingOrder && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
-        const byId = await supabase.from('orders').select('id, order_number, fulfilled_by, shipping_address').eq('id', id);
+        const byId = await supabase.from('orders').select('id, order_number, status, items, currency, fulfilled_by, shipping_address').eq('id', id);
         existingOrder = byId.data?.[0];
       }
 
@@ -298,6 +304,53 @@ export async function PATCH(req: Request) {
       }
     } catch (checkErr) {
       console.warn('[Orders API] Omar fulfillment check notice:', checkErr);
+    }
+
+    // SAFE RESTOCK ON CANCELLATION & RETURN:
+    // 1. Unshipped orders ('in_processing', 'packed'): Goods are still physically in warehouse. Automatic restock is safe.
+    // 2. Dispatched orders ('shipped', 'delivered'): Financial refund / cancellation MUST NEVER automatically restock.
+    //    Strictly requires verified physical goods return confirmation (body.physical_return_confirmed === true).
+    const isUnshipped = existingOrder && ['in_processing', 'packed'].includes(existingOrder.status);
+    const isDispatched = existingOrder && ['shipped', 'delivered'].includes(existingOrder.status);
+    const hasPhysicalConfirmation = Boolean(body.physical_return_confirmed);
+
+    const shouldRestock = existingOrder && (
+      (status === 'cancelled' && isUnshipped && existingOrder.status !== 'cancelled') ||
+      (hasPhysicalConfirmation && (status === 'cancelled' || isDispatched))
+    );
+
+    if (shouldRestock && Array.isArray(existingOrder.items) && existingOrder.items.length > 0) {
+      const isSwiss = existingOrder.currency === 'CHF';
+      const restockReason = hasPhysicalConfirmation ? 'REFUND_RESTOCK' : 'ORDER_CANCELLED';
+      const keyPrefix = hasPhysicalConfirmation ? 'RESTOCK_RETURN' : 'RESTOCK_CANCEL';
+
+      for (const it of existingOrder.items) {
+        try {
+          const rawId = String(it.id || it.productId || '').trim();
+          const origin = it.shippingOrigin === 'portugal' ? 'PORTUGAL' : it.shippingOrigin === 'switzerland' ? 'GENEVA' : isSwiss ? 'GENEVA' : 'PORTUGAL';
+          const cleanVariantId = (it.variantId && !String(it.variantId).startsWith('var-') && it.variantId !== it.productId)
+            ? String(it.variantId)
+            : undefined;
+
+          await executeInventoryTransaction({
+            idempotency_key: `${keyPrefix}:${existingOrder.order_number}:${rawId}:${cleanVariantId || it.sku || 'base'}`,
+            productId: rawId,
+            variantId: cleanVariantId,
+            variantSku: it.sku || undefined,
+            origin,
+            action: 'RESTOCK',
+            quantity: Math.max(1, Number(it.quantity || 1)),
+            reason: restockReason,
+            reference_type: hasPhysicalConfirmation ? 'RETURN' : 'ADMIN_ORDER',
+            reference_id: existingOrder.order_number,
+            actor: caller || (hasPhysicalConfirmation ? 'staff_physical_return' : 'staff_cancellation'),
+          }, caller || (hasPhysicalConfirmation ? 'staff_physical_return' : 'staff_cancellation'));
+        } catch (restockErr) {
+          console.warn('[Orders API] Cancellation restock error for item:', it, restockErr);
+        }
+      }
+    } else if (status === 'cancelled' && isDispatched && !hasPhysicalConfirmation) {
+      console.log(`[Orders API] Order #${existingOrder?.order_number} cancelled post-dispatch. Inventory was NOT restocked because physical return was not confirmed.`);
     }
 
     let isSupabaseOk = false;

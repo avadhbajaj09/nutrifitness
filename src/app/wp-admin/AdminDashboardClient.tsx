@@ -8,6 +8,7 @@ import AdminSidebar from '@/components/admin/AdminSidebar';
 import HeroBannersManager from '@/components/admin/HeroBannersManager';
 import BlackFridayManager from '@/components/admin/BlackFridayManager';
 import AICopilotTab from '@/components/admin/AICopilotTab';
+import StockHistoryTab from '@/components/admin/StockHistoryTab';
 import { PRODUCTS, CATEGORIES } from '@/lib/catalog';
 import { TWINT_CONFIG } from '@/lib/twint';
 import type { ProductItem, ProductVariant, SupportedLocale } from '@/lib/types';
@@ -296,11 +297,11 @@ export default function AdminDashboardClient() {
   // 2. DASHBOARD NAVIGATION & TIME
   const searchParams = useSearchParams();
   const tabParam = searchParams.get('tab');
-  const [activeTab, setActiveTab] = useState<'pos' | 'catalog' | 'banners' | 'blackfriday' | 'sales' | 'abandoned' | 'ai'>('pos');
+  const [activeTab, setActiveTab] = useState<'pos' | 'catalog' | 'banners' | 'blackfriday' | 'sales' | 'abandoned' | 'ai' | 'stockhistory'>('pos');
   const [heroBannersCount, setHeroBannersCount] = useState<number>(5);
 
   useEffect(() => {
-    if (tabParam === 'pos' || tabParam === 'catalog' || tabParam === 'banners' || tabParam === 'blackfriday' || tabParam === 'sales' || tabParam === 'abandoned' || tabParam === 'ai') {
+    if (tabParam === 'pos' || tabParam === 'catalog' || tabParam === 'banners' || tabParam === 'blackfriday' || tabParam === 'sales' || tabParam === 'abandoned' || tabParam === 'ai' || tabParam === 'stockhistory') {
       setActiveTab(tabParam as any);
     }
   }, [tabParam]);
@@ -1424,6 +1425,7 @@ export default function AdminDashboardClient() {
   const [discountPercent, setDiscountPercent] = useState<number>(0);
   const [clientName, setClientName] = useState<string>('');
   const [ticketNumber, setTicketNumber] = useState<string>('');
+  const [isSubmittingSale, setIsSubmittingSale] = useState<boolean>(false);
 
   // Initialize ticket number
   useEffect(() => {
@@ -1834,8 +1836,8 @@ export default function AdminDashboardClient() {
     ? Math.max(0, cashNumeric - grandTotalToPay) 
     : 0;
 
-  const handleValidateSale = () => {
-    if (ticketItems.length === 0) return;
+  const handleValidateSale = async () => {
+    if (ticketItems.length === 0 || isSubmittingSale) return;
 
     const sCash = parseFloat(splitCashAmount) || 0;
     const sOther = parseFloat(splitOtherAmount) || 0;
@@ -1858,187 +1860,196 @@ export default function AdminDashboardClient() {
       }
     }
 
-    const finalPaymentMethod = tenderCategory === 'cash' ? 'cash_chf'
-      : tenderCategory === 'other' ? (otherTenderType === 'twint' ? 'twint' : otherTenderType === 'invoice' ? 'invoice' : 'card')
-      : 'split';
+    setIsSubmittingSale(true);
 
-    const finalAmountReceived = tenderCategory === 'cash' ? cashNumeric
-      : tenderCategory === 'split' ? (sCash + sOther)
-      : grandTotalToPay;
+    try {
+      const finalPaymentMethod = tenderCategory === 'cash' ? 'cash_chf'
+        : tenderCategory === 'other' ? (otherTenderType === 'twint' ? 'twint' : otherTenderType === 'invoice' ? 'invoice' : 'card')
+        : 'split';
 
-    const finalChangeDue = tenderCategory === 'cash' ? cashChangeDue
-      : tenderCategory === 'split' && (sCash + sOther > grandTotalToPay) ? Math.max(0, (sCash + sOther) - grandTotalToPay)
-      : 0;
+      const finalAmountReceived = tenderCategory === 'cash' ? cashNumeric
+        : tenderCategory === 'split' ? (sCash + sOther)
+        : grandTotalToPay;
 
-    const newSale: PosSaleRecord = {
-      id: `sale-${Date.now()}`,
-      ticketNumber,
-      timestamp: new Date().toISOString(),
-      items: [...ticketItems],
-      subtotal: rawSubtotal,
-      discountPercent,
-      discountAmount,
-      vatAmount: vatTotal,
-      total: grandTotalToPay,
-      amountReceived: finalAmountReceived,
-      paymentMethod: finalPaymentMethod,
-      paymentDetails: {
-        reference: paymentReference || undefined,
-        cashReceived: tenderCategory === 'cash' ? cashNumeric : tenderCategory === 'split' ? sCash : undefined,
-        changeGiven: finalChangeDue,
-        cardType: tenderCategory === 'other' ? (otherTenderType === 'card' ? cardTerminalType : otherTenderType.toUpperCase()) : undefined,
-        splitCash: tenderCategory === 'split' ? sCash : undefined,
-        splitOther: tenderCategory === 'split' ? sOther : undefined,
-        splitOtherMethod: tenderCategory === 'split' ? splitOtherMethod : undefined,
-        notes: paymentNotes || undefined
-      },
-      seller: 'Marco (Rue des Pâquis 34)',
-      client: {
-        name: clientName.trim() || 'Client Comptoir',
-        phone: clientPhone.trim() || undefined,
-        email: clientEmail.trim() || undefined,
-        address: clientAddress.trim() || undefined,
-        city: clientCity.trim() || undefined
-      },
-      shipping: {
-        method: shippingMethod,
-        label: shippingMethod === 'store_pickup' 
-          ? 'Retrait Immédiat Magasin (Genève)' 
-          : shippingMethod === 'post_priority' 
-          ? 'Poste Suisse Prioritaire (24h)' 
-          : shippingMethod === 'post_economy'
-          ? 'Poste Suisse Économique (48h)'
-          : 'Coursier Express Genève (Même jour)',
-        cost: shippingCost
-      },
-      status: orderStatus,
-      clientName: clientName.trim() || 'Client Comptoir'
-    };
+      const finalChangeDue = tenderCategory === 'cash' ? cashChangeDue
+        : tenderCategory === 'split' && (sCash + sOther > grandTotalToPay) ? Math.max(0, (sCash + sOther) - grandTotalToPay)
+        : 0;
 
-    // Live Stock Reduction on sale confirmation
-    setAllProducts(prev => {
-      const next = prev.map(p => {
-        const soldInTicket = ticketItems.filter(it => it.productId === p.id);
-        if (soldInTicket.length === 0) return p;
-        const updatedVariants = (p.variants || []).map(v => {
-          const matching = soldInTicket.find(it => it.variantId === v.id || it.variantId === v.sku || it.sku === v.sku);
-          if (matching) {
-            const currentStock = typeof v.inventoryQuantity === 'number' ? v.inventoryQuantity : (typeof v.stockGeneva === 'number' ? v.stockGeneva : 15);
-            const newQty = Math.max(0, currentStock - matching.quantity);
-            return {
-              ...v,
-              inventoryQuantity: newQty,
-              stockGeneva: newQty,
-              inStock: newQty > 0
-            };
-          }
-          return v;
-        });
-        const totalStock = updatedVariants.reduce((sum, v) => sum + (v.inventoryQuantity || 0), 0);
-        return { ...p, stockGeneva: totalStock, variants: updatedVariants };
-      });
+      const newSale: PosSaleRecord = {
+        id: `sale-${Date.now()}`,
+        ticketNumber,
+        timestamp: new Date().toISOString(),
+        items: [...ticketItems],
+        subtotal: rawSubtotal,
+        discountPercent,
+        discountAmount,
+        vatAmount: vatTotal,
+        total: grandTotalToPay,
+        amountReceived: finalAmountReceived,
+        paymentMethod: finalPaymentMethod,
+        paymentDetails: {
+          reference: paymentReference || undefined,
+          cashReceived: tenderCategory === 'cash' ? cashNumeric : tenderCategory === 'split' ? sCash : undefined,
+          changeGiven: finalChangeDue,
+          cardType: tenderCategory === 'other' ? (otherTenderType === 'card' ? cardTerminalType : otherTenderType.toUpperCase()) : undefined,
+          splitCash: tenderCategory === 'split' ? sCash : undefined,
+          splitOther: tenderCategory === 'split' ? sOther : undefined,
+          splitOtherMethod: tenderCategory === 'split' ? splitOtherMethod : undefined,
+          notes: paymentNotes || undefined
+        },
+        seller: 'Marco (Rue des Pâquis 34)',
+        client: {
+          name: clientName.trim() || 'Client Comptoir',
+          phone: clientPhone.trim() || undefined,
+          email: clientEmail.trim() || undefined,
+          address: clientAddress.trim() || undefined,
+          city: clientCity.trim() || undefined
+        },
+        shipping: {
+          method: shippingMethod,
+          label: shippingMethod === 'store_pickup' 
+            ? 'Retrait Immédiat Magasin (Genève)' 
+            : shippingMethod === 'post_priority' 
+            ? 'Poste Suisse Prioritaire (24h)' 
+            : shippingMethod === 'post_economy'
+            ? 'Poste Suisse Économique (48h)'
+            : 'Coursier Express Genève (Même jour)',
+          cost: shippingCost
+        },
+        status: orderStatus,
+        clientName: clientName.trim() || 'Client Comptoir'
+      };
 
-      // 1. Persist to localStorage['nutrifitness_stock_overrides']
-      try {
-        const savedStock = localStorage.getItem('nutrifitness_stock_overrides');
-        const stockMap = savedStock ? JSON.parse(savedStock) : {};
-        ticketItems.forEach(it => {
-          const changed = next.find(p => p.id === it.productId);
-          if (changed) {
-            const tot = getProductTotalStock(changed);
-            const cleanId = changed.id.replace(/^prod-/, '');
-            const entry = {
-              geneva: tot,
-              portugal: changed.stockPortugal || 0,
-              total: tot + (changed.stockPortugal || 0),
-              inStock: tot > 0,
-              variants: Object.fromEntries(
-                (changed.variants || []).map(v => [
-                  (v.id || v.sku || '').toLowerCase().trim(),
-                  {
-                    geneva: v.inventoryQuantity || 0,
-                    portugal: 0,
-                    total: v.inventoryQuantity || 0,
-                    inStock: (v.inventoryQuantity || 0) > 0
-                  }
-                ])
-              )
-            };
-            stockMap[changed.id] = entry;
-            stockMap[cleanId] = entry;
-            stockMap[`prod-${cleanId}`] = entry;
-            if (changed.slug?.fr) stockMap[changed.slug.fr.toLowerCase().trim()] = entry;
-          }
-        });
-        localStorage.setItem('nutrifitness_stock_overrides', JSON.stringify(stockMap));
-      } catch (err) {
-        console.error('Error saving stock override during POS checkout', err);
-      }
+      // 1. Atomic Stock Deductions via Centralized API
+      for (const it of ticketItems) {
+        const cleanVariantId = (it.variantId && !it.variantId.startsWith('var-') && it.variantId !== it.productId)
+          ? it.variantId
+          : undefined;
 
-      // 2. Persist to localStorage['nutrifitness_custom_products']
-      try {
-        const saved = localStorage.getItem('nutrifitness_custom_products');
-        let customItems: ProductItem[] = saved ? JSON.parse(saved) : [];
-        ticketItems.forEach(it => {
-          const changed = next.find(p => p.id === it.productId);
-          if (changed) {
-            const idx = customItems.findIndex(p => p.id === changed.id);
-            if (idx >= 0) customItems[idx] = changed;
-            else customItems = [changed, ...customItems];
-          }
-        });
-        localStorage.setItem('nutrifitness_custom_products', JSON.stringify(customItems));
-      } catch {}
+        const deductPayload: any = {
+          action: 'DEDUCT',
+          productId: it.productId,
+          variantId: cleanVariantId,
+          variantSku: it.sku,
+          idempotency_key: `POS:${ticketNumber}:${it.productId}:${cleanVariantId || it.sku || 'base'}`,
+          quantity: it.quantity,
+          origin: 'GENEVA',
+          reason: 'POS_SALE',
+          reference_type: 'POS_TICKET',
+          reference_id: ticketNumber,
+          actor: 'caisse_geneve'
+        };
 
-      // 3. Sync to Supabase Database
-      ticketItems.forEach(it => {
-        fetch('/api/admin/stock/', {
+        let deductRes = await fetch('/api/admin/stock/', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            productId: it.productId,
-            variantId: it.variantId,
-            variantSku: it.sku,
-            idempotency_key: `${newSale.ticketNumber}:${it.productId}:${it.variantId || it.sku || 'simple'}`,
-            delta: -it.quantity,
-            origin: 'GENEVA'
-          })
-        }).catch(console.error);
-      });
+          body: JSON.stringify(deductPayload)
+        });
 
-      return next;
-    });
+        if (!deductRes.ok) {
+          const errData = await deductRes.json().catch(() => ({}));
+          if (deductRes.status === 409) {
+            const forceConfirm = confirm(
+              adminLang === 'fr'
+                ? `⚠️ Attention : Le stock en base de données pour "${it.name}" est insuffisant (${errData.details?.current_quantity ?? 0} disponible, ${it.quantity} demandés).\n\nLe produit est-il physiquement remis au client au comptoir ?\n\nCliquez sur OK pour valider la vente au comptoir et forcer la régularisation en base.`
+                : `⚠️ Warning: Stock in database for "${it.name}" is insufficient.\n\nIs the item physically handed over to the customer?\n\nClick OK to confirm counter sale and force adjustment.`
+            );
 
-    // Save sale locally and sync to Supabase
-    const updatedHistory = [newSale, ...salesHistory];
-    saveSalesHistory(updatedHistory);
-    try {
-      fetch('/api/orders/', {
+            if (forceConfirm) {
+              const retryRes = await fetch('/api/admin/stock/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  ...deductPayload,
+                  idempotency_key: `${deductPayload.idempotency_key}:forced`,
+                  allow_negative: true,
+                  override_reason: 'Vente physique comptoir magasin Genève (remise en main propre client)'
+                })
+              });
+              if (!retryRes.ok) {
+                const retryErr = await retryRes.json().catch(() => ({}));
+                throw new Error(retryErr.error || 'Erreur lors de la régularisation forcée du stock');
+              }
+            } else {
+              setIsSubmittingSale(false);
+              return;
+            }
+          } else {
+            throw new Error(errData.error || 'Erreur lors de la déduction de stock en base');
+          }
+        }
+      }
+
+      // 2. Persist order to Supabase orders table
+      const orderRes = await fetch('/api/orders/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(newSale)
-      }).catch(() => {});
-    } catch {}
+      });
+      if (!orderRes.ok) {
+        console.warn('[POS] Order saving warning:', await orderRes.text().catch(() => ''));
+      }
 
-    // Show receipt and invoice immediately
-    setCompletedSale(newSale);
-    setIsPaymentModalOpen(false);
+      // 3. Update Sales History local buffer and clean legacy overrides
+      const updatedHistory = [newSale, ...salesHistory];
+      saveSalesHistory(updatedHistory);
+      try {
+        localStorage.removeItem('nutrifitness_stock_overrides');
+      } catch {}
 
-    // Clear ticket for next customer
-    setTicketItems([]);
-    setDiscountPercent(0);
-    setClientName('');
-    setClientPhone('');
-    setClientEmail('');
-    setClientAddress('');
-    setShippingMethod('store_pickup');
-    setOrderStatus('delivered');
-    setCashTendered('');
-    setSplitCashAmount('');
-    setSplitOtherAmount('');
-    setPaymentReference('');
-    setPaymentNotes('');
-    generateNewTicketNumber();
+      // 4. Live Refresh Stock Levels from Database
+      try {
+        const sRes = await fetch('/api/admin/stock/', { cache: 'no-store' });
+        if (sRes.ok) {
+          const sData = await sRes.json();
+          if (sData.stocks) {
+            setAllProducts(prev => prev.map(p => {
+              const cleanId = p.id.replace(/^prod-/, '');
+              const live = sData.stocks[p.id] || sData.stocks[cleanId];
+              if (!live) return p;
+              return {
+                ...p,
+                stockGeneva: live.geneva,
+                stockPortugal: live.portugal,
+                variants: (p.variants || []).map(v => {
+                  const vKey = (v.id || v.sku || '').toLowerCase().trim();
+                  const vLive = live.variants?.[vKey];
+                  if (!vLive) return v;
+                  return { ...v, stockGeneva: vLive.geneva, stockPortugal: vLive.portugal, inventoryQuantity: vLive.geneva };
+                })
+              };
+            }));
+          }
+        }
+      } catch (stockRefreshErr) {
+        console.warn('[POS] Non-critical stock refresh error:', stockRefreshErr);
+      }
+
+      // 5. Final Confirmation & Printable Receipt Display
+      setCompletedSale(newSale);
+      setIsPaymentModalOpen(false);
+
+      // Clear ticket inputs
+      setTicketItems([]);
+      setDiscountPercent(0);
+      setClientName('');
+      setClientPhone('');
+      setClientEmail('');
+      setClientAddress('');
+      setShippingMethod('store_pickup');
+      setOrderStatus('delivered');
+      setCashTendered('');
+      setSplitCashAmount('');
+      setSplitOtherAmount('');
+      setPaymentReference('');
+      setPaymentNotes('');
+      generateNewTicketNumber();
+    } catch (err: any) {
+      console.error('[POS] Payment validation error:', err);
+      alert(err.message || 'Une erreur est survenue lors de l’encaissement. Veuillez réessayer.');
+    } finally {
+      setIsSubmittingSale(false);
+    }
   };
 
   // Print receipt function
@@ -2502,6 +2513,7 @@ export default function AdminDashboardClient() {
                 {activeTab === 'sales' && (adminLang === 'fr' ? 'Journal des Commandes & Ventes' : 'Orders & Sales Journal')}
                 {activeTab === 'abandoned' && (adminLang === 'fr' ? 'Paniers Abandonnés & Relances Clients' : 'Abandoned Carts & Customer Recovery')}
                 {activeTab === 'ai' && (adminLang === 'fr' ? 'Copilote IA Webmaster (Contrôle du site par prompt)' : 'AI Store Copilot (Natural Language Control)')}
+                {activeTab === 'stockhistory' && (adminLang === 'fr' ? 'Grand Livre & Journal d’Audit des Stocks (Traçabilité Centralisée)' : 'Centralized Stock Ledger & Audit Log')}
               </h1>
               <span className="text-slate-300">/</span>
               <span className="text-xs text-slate-500 font-medium truncate flex items-center gap-1.5">
@@ -4090,6 +4102,11 @@ export default function AdminDashboardClient() {
         <AICopilotTab />
       )}
 
+      {/* 7. STOCK HISTORY & LEDGER AUDIT DASHBOARD */}
+      {activeTab === 'stockhistory' && (
+        <StockHistoryTab adminLang={adminLang} />
+      )}
+
         </div>
       </div>
 
@@ -5154,14 +5171,21 @@ export default function AdminDashboardClient() {
             <div className="pt-3 border-t border-slate-100 shrink-0">
               <button
                 type="button"
+                disabled={isSubmittingSale}
                 onClick={handleValidateSale}
-                className="w-full py-4 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm uppercase tracking-wider rounded-2xl transition-all shadow-md active:scale-98 flex items-center justify-center gap-2 notranslate"
+                className={`w-full py-4 text-white font-black text-sm uppercase tracking-wider rounded-2xl transition-all shadow-md active:scale-98 flex items-center justify-center gap-2 notranslate ${isSubmittingSale ? 'bg-slate-400 cursor-not-allowed' : 'bg-emerald-600 hover:bg-emerald-700'}`}
               >
-                <Check className="w-5 h-5" />
+                {isSubmittingSale ? (
+                  <RefreshCw className="w-5 h-5 animate-spin" />
+                ) : (
+                  <Check className="w-5 h-5" />
+                )}
                 <span>
-                  {adminLang === 'fr' 
-                    ? `Valider le Paiement & Générer la Facture (CHF ${grandTotalToPay.toFixed(2)})` 
-                    : `Confirm Payment & Generate Invoice (CHF ${grandTotalToPay.toFixed(2)})`}
+                  {isSubmittingSale
+                    ? (adminLang === 'fr' ? 'Validation & Déduction en cours...' : 'Processing Transaction...')
+                    : (adminLang === 'fr' 
+                      ? `Valider le Paiement & Générer la Facture (CHF ${grandTotalToPay.toFixed(2)})` 
+                      : `Confirm Payment & Generate Invoice (CHF ${grandTotalToPay.toFixed(2)})`)}
                 </span>
               </button>
             </div>

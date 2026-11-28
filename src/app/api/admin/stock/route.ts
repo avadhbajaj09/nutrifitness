@@ -1,5 +1,6 @@
 import { inventoryInteger } from '@/lib/inventory/errors';
 import { inventoryFailure } from '@/lib/inventory/save';
+import { executeInventoryTransaction } from '@/lib/inventory/transaction';
 import { NextResponse } from 'next/server';
 import { getAdminSupabase } from '@/lib/supabase';
 import { revalidatePath, revalidateTag } from 'next/cache';
@@ -168,6 +169,44 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
+
+    // Support unified inventory transaction if action is specified
+    if (body.action && ['DEDUCT', 'RESTOCK', 'SET_QUANTITY'].includes(body.action)) {
+      if (body.allow_negative && (!body.override_reason || String(body.override_reason).trim().length < 3)) {
+        return NextResponse.json({
+          error: 'Un motif d’ajustement détaillé (minimum 3 caractères) est requis pour autoriser un stock négatif exceptionnel.'
+        }, { status: 400 });
+      }
+
+      const txResult = await executeInventoryTransaction({
+        idempotency_key: body.idempotency_key || `STOCK_API:${Date.now()}:${body.productId}`,
+        productId: body.productId,
+        variantId: body.variantId,
+        variantSku: body.variantSku || body.sku,
+        origin: body.origin || 'GENEVA',
+        action: body.action,
+        quantity: Number(body.quantity || 0),
+        reason: body.reason || 'MANUAL_ADJUSTMENT',
+        reference_type: body.reference_type || 'MANUAL',
+        reference_id: body.reference_id || 'ADMIN_API',
+        actor: body.actor || 'admin',
+        allow_negative: Boolean(body.allow_negative),
+        override_reason: body.override_reason,
+      }, body.actor || 'admin');
+
+      if (!txResult.success) {
+        return NextResponse.json({
+          error: txResult.error || 'Erreur lors de la transaction de stock',
+          details: txResult
+        }, { status: txResult.status === 'INSUFFICIENT_STOCK' ? 409 : 400 });
+      }
+
+      clearDeliveryCache();
+      revalidatePath('/', 'layout');
+      revalidateTag('products');
+      return NextResponse.json(txResult);
+    }
+
     if (!body.productId || !['GENEVA', 'PORTUGAL', 'ALL'].includes(body.origin || 'GENEVA') ||
         (body.quantity === undefined) === (body.delta === undefined)) {
       return NextResponse.json({ error: 'Quantité, dépôt ou produit invalide.' }, { status: 400 });

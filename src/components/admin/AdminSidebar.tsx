@@ -16,12 +16,13 @@ import {
   ShoppingCart,
   Image as ImageIcon,
   Sparkles,
-  Flame
+  Flame,
+  History
 } from 'lucide-react';
 
 interface AdminSidebarProps {
-  activeTab?: 'pos' | 'catalog' | 'banners' | 'blackfriday' | 'sales' | 'locations' | 'abandoned' | 'ai';
-  onSelectTab?: (tab: 'pos' | 'catalog' | 'banners' | 'blackfriday' | 'sales' | 'abandoned' | 'ai') => void;
+  activeTab?: 'pos' | 'catalog' | 'banners' | 'blackfriday' | 'sales' | 'locations' | 'abandoned' | 'ai' | 'stockhistory';
+  onSelectTab?: (tab: 'pos' | 'catalog' | 'banners' | 'blackfriday' | 'sales' | 'abandoned' | 'ai' | 'stockhistory') => void;
   posCount?: number;
   catalogCount?: number;
   bannersCount?: number;
@@ -101,6 +102,14 @@ export default function AdminSidebar({
       isRoute: false,
     },
     {
+      id: 'stockhistory',
+      label: 'Grand Livre des Stocks',
+      icon: History,
+      badge: 'AUDIT',
+      href: '/wp-admin?tab=stockhistory',
+      isRoute: false,
+    },
+    {
       id: 'mail',
       label: 'Messagerie (Mail)',
       icon: Mail,
@@ -115,7 +124,7 @@ export default function AdminSidebar({
       router.push(item.href);
     } else {
       if (pathname?.startsWith('/wp-admin') && onSelectTab) {
-        onSelectTab(item.id as 'pos' | 'catalog' | 'banners' | 'sales' | 'abandoned' | 'ai');
+        onSelectTab(item.id as 'pos' | 'catalog' | 'banners' | 'blackfriday' | 'sales' | 'abandoned' | 'ai' | 'stockhistory');
       } else {
         router.push(item.href);
       }
