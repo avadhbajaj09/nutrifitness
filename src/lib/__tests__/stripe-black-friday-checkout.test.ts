@@ -1,7 +1,12 @@
 import assert from 'assert';
-import { DEFAULT_BLACK_FRIDAY_CONFIG, calculateBlackFridayDiscount } from '../black-friday';
+import {
+  DEFAULT_BLACK_FRIDAY_CONFIG,
+  calculateBlackFridayDiscount,
+  isBlackFridayActive,
+  type BlackFridayConfig
+} from '../black-friday';
 
-// Test matrix specified by user
+// Standard 10 tiers tested under active campaign
 const TEST_SUBTOTALS = [
   { subtotal: 49.99, expectedPercent: 0, expectedDiscount: 0, expectedFinal: 49.99, shippingExpected: 9.90 },
   { subtotal: 50.00, expectedPercent: 10, expectedDiscount: 5.00, expectedFinal: 45.00, shippingExpected: 9.90 },
@@ -20,9 +25,10 @@ function buildStripeCheckoutPayload(opts: {
   currency: string;
   isBf: boolean;
   bfConfig: any;
+  couponCode?: string;
   couponCreationFails?: boolean;
 }) {
-  const { subtotal, currency, isBf, bfConfig, couponCreationFails } = opts;
+  const { subtotal, currency, isBf, bfConfig, couponCode, couponCreationFails } = opts;
   const normalizedCurrency = currency.toLowerCase();
   const bfCalc = isBf ? calculateBlackFridayDiscount(subtotal, bfConfig) : null;
   const bfDiscountAmount = bfCalc ? bfCalc.discountAmount : 0;
@@ -58,7 +64,12 @@ function buildStripeCheckoutPayload(opts: {
       // Under CHF 50: no Black Friday discount unlocked, explicitly disable external promo codes
       sessionParams.allow_promotion_codes = false;
     }
+  } else if (couponCode && typeof couponCode === 'string') {
+    // Normal promotional coupon flow when BF is inactive
+    const cleanCoupon = couponCode.trim().toUpperCase();
+    sessionParams.discounts = [{ coupon: cleanCoupon }];
   } else {
+    // Normal checkout with BF inactive: allow promotion codes on Stripe checkout page
     sessionParams.allow_promotion_codes = true;
   }
 
@@ -82,18 +93,73 @@ function validateStripePayloadRules(sessionParams: any) {
 
 async function runRegressionSuite() {
   console.log('========================================================================');
-  console.log('  STRIPE CHECKOUT & BLACK FRIDAY PARAMETER CONFLICT REGRESSION SUITE');
+  console.log('  STRIPE CHECKOUT & RESTORATION REGRESSION SUITE');
   console.log('========================================================================\n');
 
-  const bfConfig = DEFAULT_BLACK_FRIDAY_CONFIG;
+  // -------------------------------------------------------------
+  // TEST 1: POST-BLACK FRIDAY RESTORED NORMAL CHECKOUT
+  // -------------------------------------------------------------
+  console.log('--- TEST 1: NORMAL CHECKOUT RESTORATION (BF DEACTIVATED) ---');
+  const restoredTiers = [40, 50, 75, 110, 180, 200, 300];
 
-  console.log('--- TEST 1: ALL 10 CART SUBTOTAL THRESHOLDS & DISCOUNTS ---');
+  for (const subtotal of restoredTiers) {
+    const { sessionParams, bfCalc, bfDiscountAmount } = buildStripeCheckoutPayload({
+      subtotal,
+      currency: 'CHF',
+      isBf: false, // BF is disabled globally
+      bfConfig: DEFAULT_BLACK_FRIDAY_CONFIG,
+    });
+
+    assert.strictEqual(bfCalc, null, 'bfCalc must be null when isBf is false');
+    assert.strictEqual(bfDiscountAmount, 0, 'No BF discount when isBf is false');
+    assert.strictEqual(sessionParams.allow_promotion_codes, true, 'allow_promotion_codes must be true when no coupon passed and BF is inactive');
+    assert.strictEqual(sessionParams.discounts, undefined, 'discounts must be undefined when no coupon passed');
+    validateStripePayloadRules(sessionParams);
+
+    const shipping = subtotal >= 75 ? 0 : 9.90;
+    const totalOrder = subtotal + shipping;
+    console.log(`✅ PASS: Cart CHF ${subtotal.toFixed(2)} -> 0% BF -> Pay CHF ${totalOrder.toFixed(2)} (Ship CHF ${shipping.toFixed(2)}) | allow_promotion_codes: true`);
+  }
+
+  // -------------------------------------------------------------
+  // TEST 2: STANDARD COUPON RESTORATION (VIP5, SWISS10, etc.)
+  // -------------------------------------------------------------
+  console.log('\n--- TEST 2: STANDARD COUPON CHECKOUT (VIP5 / SWISS10) ---');
+  const couponCodes = ['VIP5', 'REVIENS5', 'SWISS10', 'WELCOME10', 'NUTRI10', 'VIP20'];
+  for (const code of couponCodes) {
+    const { sessionParams } = buildStripeCheckoutPayload({
+      subtotal: 100,
+      currency: 'CHF',
+      isBf: false,
+      bfConfig: DEFAULT_BLACK_FRIDAY_CONFIG,
+      couponCode: code,
+    });
+
+    validateStripePayloadRules(sessionParams);
+    assert.strictEqual(sessionParams.allow_promotion_codes, undefined, 'allow_promotion_codes must be deleted when discounts[] is set');
+    assert.strictEqual(sessionParams.discounts?.length, 1, 'discounts must contain the applied coupon');
+    assert.strictEqual(sessionParams.discounts?.[0]?.coupon, code, `Coupon code must match ${code}`);
+    console.log(`✅ PASS: Standard coupon ${code} attached to discounts[]; allow_promotion_codes cleanly deleted`);
+  }
+
+  // -------------------------------------------------------------
+  // TEST 3: REUSABLE CAMPAIGN SUITE (ACTIVE SIMULATION)
+  // -------------------------------------------------------------
+  console.log('\n--- TEST 3: REUSABLE CAMPAIGN ENGINE (SIMULATED ACTIVE) ---');
+  const activeBfConfig: BlackFridayConfig = {
+    enabled: true,
+    startDate: '2026-11-20T00:00:00+01:00',
+    endDate: '2026-12-05T23:59:59+01:00',
+    tiers: DEFAULT_BLACK_FRIDAY_CONFIG.tiers,
+    bannerText: 'BF',
+  };
+
   for (const tc of TEST_SUBTOTALS) {
     const { sessionParams, bfCalc, bfDiscountAmount } = buildStripeCheckoutPayload({
       subtotal: tc.subtotal,
       currency: 'CHF',
       isBf: true,
-      bfConfig,
+      bfConfig: activeBfConfig,
     });
 
     // 1. Validate mathematical accuracy
@@ -154,14 +220,14 @@ async function runRegressionSuite() {
     );
   }
 
-  console.log('\n--- TEST 2: NEVER SILENTLY CHARGE UNDISCOUNTED AMOUNT ON COUPON FAILURE ---');
+  console.log('\n--- TEST 4: NEVER SILENTLY CHARGE UNDISCOUNTED AMOUNT ON COUPON FAILURE ---');
   let couponErrorCaught = false;
   try {
     buildStripeCheckoutPayload({
       subtotal: 100.00,
       currency: 'CHF',
       isBf: true,
-      bfConfig,
+      bfConfig: activeBfConfig,
       couponCreationFails: true,
     });
   } catch (err: any) {
@@ -172,7 +238,7 @@ async function runRegressionSuite() {
   assert.strictEqual(couponErrorCaught, true, 'Coupon creation failure must reject checkout, never proceed undiscounted');
   console.log('✅ PASS: When Stripe coupon creation fails, checkout rejects with 500 error and customer is NOT charged undiscounted amount.');
 
-  console.log('\n--- TEST 3: STRIPE MUTUAL EXCLUSION RUNTIME ASSERTION ---');
+  console.log('\n--- TEST 5: STRIPE MUTUAL EXCLUSION RUNTIME ASSERTION ---');
   let runtimeViolationCaught = false;
   try {
     const dirtyPayload = {
@@ -186,18 +252,18 @@ async function runRegressionSuite() {
   assert.strictEqual(runtimeViolationCaught, true, 'Mutual exclusion assertion must catch dirty payloads');
   console.log('✅ PASS: Mutual exclusion validator cleanly catches dirty payloads containing both parameters.');
 
-  console.log('\n--- TEST 4: PAYMENT METHODS & OPTIONS VERIFICATION ---');
-  const chfPayload = buildStripeCheckoutPayload({ subtotal: 150, currency: 'CHF', isBf: true, bfConfig });
+  console.log('\n--- TEST 6: PAYMENT METHODS & OPTIONS VERIFICATION ---');
+  const chfPayload = buildStripeCheckoutPayload({ subtotal: 150, currency: 'CHF', isBf: false, bfConfig: DEFAULT_BLACK_FRIDAY_CONFIG });
   assert.strictEqual(!!chfPayload.sessionParams.payment_method_options.twint, true, 'TWINT must be active for CHF');
   assert.strictEqual(!!chfPayload.sessionParams.payment_method_options.card, true, 'Card must be active for CHF');
 
-  const eurPayload = buildStripeCheckoutPayload({ subtotal: 150, currency: 'EUR', isBf: true, bfConfig });
+  const eurPayload = buildStripeCheckoutPayload({ subtotal: 150, currency: 'EUR', isBf: false, bfConfig: DEFAULT_BLACK_FRIDAY_CONFIG });
   assert.strictEqual(eurPayload.sessionParams.payment_method_options.twint, undefined, 'TWINT must NOT be active for EUR');
   assert.strictEqual(!!eurPayload.sessionParams.payment_method_options.card, true, 'Card must be active for EUR');
   console.log('✅ PASS: CHF checkout enables Card (3DS) + TWINT; EUR checkout enables Card (3DS).');
 
   console.log('\n========================================================================');
-  console.log('✅ ALL REGRESSION TESTS PASSED (100% SUCCESS)');
+  console.log('✅ ALL STRIPE & BF RESTORATION REGRESSION TESTS PASSED (100% SUCCESS)');
   console.log('========================================================================');
 }
 

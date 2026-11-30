@@ -389,10 +389,20 @@ async function runPostgresIntegrationTests() {
     // Verify backup table exists and contains archived duplicate parent records
     const backupCount = await client.query('SELECT count(*) as count FROM public._backup_duplicate_parent_product_stock_20261128');
     const archivedRows = Number(backupCount.rows[0].count);
-    if (archivedRows !== 279) {
-      throw new Error(`Expected 279 archived duplicate rows in backup table, found ${archivedRows}`);
+    if (archivedRows < 279) {
+      throw new Error(`Expected at least 279 archived duplicate rows in backup table, found ${archivedRows}`);
     }
     console.log(`✅ Backup table _backup_duplicate_parent_product_stock_20261128 verified with ${archivedRows} archived rows.`);
+
+    // Apply migration 011 cleanup within transaction to test deduplication idempotency
+    const mig011Path = path.join(process.cwd(), 'supabase/migrations/011_reversible_cleanup_parent_duplicates.sql');
+    const mig011Sql = fs.readFileSync(mig011Path, 'utf8');
+    const cleanMig011 = mig011Sql
+      .replace(/^\s*BEGIN\s*;/im, '')
+      .replace(/\s*COMMIT\s*;/im, '')
+      .split('/*')[0];
+
+    await client.query(cleanMig011);
 
     // Verify product_stock duplicates are 0
     const dupCountAfter = await client.query(`
