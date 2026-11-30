@@ -10,6 +10,7 @@ import { isProductDeliverableToCountry, isCountrySupported } from '@/lib/deliver
 import { trackAddToCart, trackRemoveFromCart, trackMetaAddToCart } from '@/lib/analytics';
 import {
   calculateBlackFridayDiscount,
+  isBlackFridayActive,
   DEFAULT_BLACK_FRIDAY_CONFIG,
   type BlackFridayCalculation,
   type BlackFridayConfig
@@ -319,7 +320,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   };
 
   const [bfConfig, setBfConfig] = useState<BlackFridayConfig>(DEFAULT_BLACK_FRIDAY_CONFIG);
-  const [isBfActive, setIsBfActive] = useState<boolean>(true);
+  const [isBfActive, setIsBfActive] = useState<boolean>(() => isBlackFridayActive(DEFAULT_BLACK_FRIDAY_CONFIG));
 
   const refreshBlackFriday = async () => {
     try {

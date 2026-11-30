@@ -32,9 +32,9 @@ export interface BlackFridayCalculation {
 }
 
 export const DEFAULT_BLACK_FRIDAY_CONFIG: BlackFridayConfig = {
-  enabled: true,
+  enabled: false,
   startDate: '2026-11-20T00:00:00+01:00',
-  endDate: '2026-12-02T23:59:59+01:00',
+  endDate: '2026-11-29T23:59:59+01:00',
   tiers: [
     { threshold: 50, discountPercent: 10 },
     { threshold: 110, discountPercent: 15 },
