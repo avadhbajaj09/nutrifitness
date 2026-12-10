@@ -1,14 +1,9 @@
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { type SupabaseClient } from '@supabase/supabase-js';
+import { getAdminSupabase } from '@/lib/supabase';
 import type { NewTask, Task } from './types';
 
-let client: SupabaseClient | null = null;
 export function db(): SupabaseClient {
-  if (!client) {
-    const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    if (!url || !key) throw new Error('SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY missing');
-    client = createClient(url, key, { auth: { persistSession: false } });
-  }
-  return client;
+  return getAdminSupabase();
 }
 
 export async function enqueue(t: NewTask): Promise<string> {
