@@ -12,6 +12,23 @@ const nextConfig = {
       { protocol: 'http', hostname: '**' }
     ]
   },
+  experimental: {
+    serverComponentsExternalPackages: ['pg'],
+  },
+  webpack: (config, { isServer }) => {
+    if (!isServer) {
+      config.resolve.fallback = {
+        ...config.resolve.fallback,
+        pg: false,
+        'pg-native': false,
+        net: false,
+        tls: false,
+        dns: false,
+        fs: false,
+      };
+    }
+    return config;
+  },
   async redirects() {
     return getRedirects();
   },

@@ -5,8 +5,20 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
+let cachedOverrides: Record<string, any> | null = null;
+let cachedAt = 0;
+const OVERRIDES_TTL_MS = 15_000;
+
 export async function GET() {
   try {
+    const now = Date.now();
+    if (cachedOverrides && now - cachedAt < OVERRIDES_TTL_MS) {
+      return NextResponse.json({
+        success: true,
+        overrides: cachedOverrides
+      });
+    }
+
     const supabase = getAdminSupabase();
 
     const { data: dbProducts, error } = await supabase
@@ -43,6 +55,7 @@ export async function GET() {
         const src = typeof img === 'string' ? img : img?.src;
         if (!src || typeof src !== 'string') return false;
         if (src.includes('nutrifitness.ch/wp-content')) return false;
+        if (src.includes('punhmwlpaghmjndpyusf.supabase.co')) return false;
         return true;
       });
 
@@ -92,6 +105,9 @@ export async function GET() {
         overrides[`prod-${cleanWid}`] = entry;
       }
     }
+
+    cachedOverrides = overrides;
+    cachedAt = Date.now();
 
     return NextResponse.json({
       success: true,

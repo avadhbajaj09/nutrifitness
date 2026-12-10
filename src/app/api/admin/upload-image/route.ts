@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
-import { getAdminSupabase } from '@/lib/supabase';
+import { getPgPool } from '@/lib/pg-pool';
+import fs from 'fs';
+import path from 'path';
 
 export const runtime = 'nodejs';
 
@@ -13,10 +15,10 @@ export async function POST(request: Request) {
     }
 
     // Verify MIME type
-    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'];
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml', 'image/gif'];
     if (!allowedTypes.includes(file.type)) {
       return NextResponse.json(
-        { error: 'Invalid file type. Only JPEG, PNG, WebP, and SVG are supported.' },
+        { error: 'Invalid file type. Only JPEG, PNG, WebP, GIF, and SVG are supported.' },
         { status: 400 }
       );
     }
@@ -30,41 +32,43 @@ export async function POST(request: Request) {
       );
     }
 
-    const supabase = getAdminSupabase();
-
-    // Sanitize filename
     const sanitizedName = file.name
       .toLowerCase()
       .replace(/[^a-z0-9.-]/g, '-')
       .replace(/-+/g, '-');
-    const storagePath = `admin-uploads/${Date.now()}-${sanitizedName}`;
+    const filename = `${Date.now()}-${sanitizedName}`;
 
-    // Convert file to buffer
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
-    // Upload to 'product-images' bucket
-    const { data: uploadData, error: uploadError } = await supabase.storage
-      .from('product-images')
-      .upload(storagePath, buffer, {
-        contentType: file.type,
-        upsert: true,
-      });
+    // 1. Store permanently in PostgreSQL `public.uploaded_media` (zero Supabase Storage quota)
+    const pool = getPgPool();
+    await pool.query(
+      `INSERT INTO public.uploaded_media (filename, mime_type, data, size_bytes, bucket, updated_at)
+       VALUES ($1, $2, $3, $4, 'product-images', NOW())
+       ON CONFLICT (filename) DO UPDATE
+         SET mime_type = EXCLUDED.mime_type,
+             data = EXCLUDED.data,
+             size_bytes = EXCLUDED.size_bytes,
+             updated_at = NOW()`,
+      [filename, file.type, buffer, buffer.byteLength]
+    );
 
-    if (uploadError) {
-      console.error('[Upload Image API] Supabase storage error:', uploadError);
-      return NextResponse.json({ error: uploadError.message }, { status: 500 });
+    // 2. Best-effort write to public/images/admin-uploads as warm local mirror
+    try {
+      const localDir = path.join(process.cwd(), 'public', 'images', 'admin-uploads');
+      fs.mkdirSync(localDir, { recursive: true });
+      fs.writeFileSync(path.join(localDir, filename), buffer);
+    } catch {
+      // Non-fatal on read-only serverless filesystems; /api/media serves directly from PostgreSQL
     }
 
-    // Get public URL
-    const { data: publicUrlData } = supabase.storage
-      .from('product-images')
-      .getPublicUrl(uploadData.path);
+    const publicUrl = `/api/media/${filename}`;
 
     return NextResponse.json({
       success: true,
-      url: publicUrlData.publicUrl,
-      path: uploadData.path,
+      url: publicUrl,
+      path: `admin-uploads/${filename}`,
     });
   } catch (err: any) {
     console.error('[Upload Image API] Unexpected error:', err);

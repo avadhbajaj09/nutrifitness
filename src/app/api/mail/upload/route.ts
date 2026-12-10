@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
-import { getAdminSupabase } from '@/lib/supabase';
+import { getPgPool } from '@/lib/pg-pool';
 
+export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: Request) {
   try {
-    const supabase = getAdminSupabase();
     const formData = await req.formData();
     const file = formData.get('file') as File | null;
 
@@ -24,21 +24,25 @@ export async function POST(req: Request) {
     const base64 = buffer.toString('base64');
 
     const cleanFilename = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-    const path = `attachments/${Date.now()}_${cleanFilename}`;
-
-    const { data: uploadData, error: uploadError } = await supabase.storage
-      .from('mail-attachments')
-      .upload(path, buffer, {
-        contentType: file.type || 'application/octet-stream',
-        upsert: true,
-      });
+    const filename = `${Date.now()}_${cleanFilename}`;
+    const storedPath = `attachments/${filename}`;
 
     let publicUrl = '';
-    if (!uploadError) {
-      const { data: urlData } = supabase.storage
-        .from('mail-attachments')
-        .getPublicUrl(path);
-      publicUrl = urlData?.publicUrl || '';
+    try {
+      const pool = getPgPool();
+      await pool.query(
+        `INSERT INTO public.uploaded_media (filename, mime_type, data, size_bytes, bucket, updated_at)
+         VALUES ($1, $2, $3, $4, 'mail-attachments', NOW())
+         ON CONFLICT (filename) DO UPDATE
+           SET mime_type = EXCLUDED.mime_type,
+               data = EXCLUDED.data,
+               size_bytes = EXCLUDED.size_bytes,
+               updated_at = NOW()`,
+        [filename, file.type || 'application/octet-stream', buffer, buffer.byteLength]
+      );
+      publicUrl = `/api/media/${filename}`;
+    } catch (dbErr) {
+      console.warn('[Upload Attachment] DB media store failed, returning inline base64:', dbErr);
     }
 
     return NextResponse.json({
@@ -48,7 +52,7 @@ export async function POST(req: Request) {
         size: file.size,
         contentType: file.type || 'application/octet-stream',
         url: publicUrl,
-        path: uploadData?.path || path,
+        path: storedPath,
         base64,
       },
     });

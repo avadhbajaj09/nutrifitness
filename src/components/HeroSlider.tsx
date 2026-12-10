@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
-import { DEFAULT_HERO_BANNERS, type HeroBanner } from '@/lib/banners';
+import { DEFAULT_HERO_BANNERS, type HeroBanner } from '@/lib/banners-shared';
 
 interface HeroSliderProps {
   initialBanners?: HeroBanner[];
@@ -89,7 +89,10 @@ export default function HeroSlider({ initialBanners }: HeroSliderProps) {
     }
   };
 
+  const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
   const slide = slides[current] || slides[0] || DEFAULT_HERO_BANNERS[0];
+  const fallbackSlide = DEFAULT_HERO_BANNERS[current % DEFAULT_HERO_BANNERS.length] || DEFAULT_HERO_BANNERS[0];
+  const desktopSrc = brokenImages[`d-${slide.wideImage}`] ? fallbackSlide.wideImage : slide.wideImage;
 
   return (
     <>
@@ -109,10 +112,11 @@ export default function HeroSlider({ initialBanners }: HeroSliderProps) {
         >
           <div className="relative w-full aspect-[1600/660]">
             <Image
-              src={slide.wideImage}
+              src={desktopSrc}
               alt={slide.productName}
               fill
               priority={current === 0}
+              onError={() => setBrokenImages(prev => ({ ...prev, [`d-${slide.wideImage}`]: true }))}
               className="object-cover object-center transform transition-transform duration-700 group-hover/slider:scale-[1.01]"
             />
           </div>
@@ -192,16 +196,21 @@ export default function HeroSlider({ initialBanners }: HeroSliderProps) {
           className="flex overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar w-full"
           style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
         >
-          {slides.map((s, idx) => (
+          {slides.map((s, idx) => {
+            const rawMobSrc = s.mobileImage || s.wideImage;
+            const mobFallback = DEFAULT_HERO_BANNERS[idx % DEFAULT_HERO_BANNERS.length]?.mobileImage || DEFAULT_HERO_BANNERS[0].wideImage;
+            const mobSrc = brokenImages[`m-${rawMobSrc}`] ? mobFallback : rawMobSrc;
+            return (
             <div key={s.id || idx} className="w-full shrink-0 snap-center relative flex flex-col">
               {/* Horizontal Wide Banner Image */}
               <Link href={s.link} className="relative w-full aspect-[1600/670] block overflow-hidden bg-black" aria-label={`Voir ${s.productName}`}>
                 <Image
-                  src={s.mobileImage || s.wideImage}
+                  src={mobSrc}
                   alt={s.productName}
                   fill
                   priority={idx === 0}
                   sizes="(max-width: 768px) 100vw, 600px"
+                  onError={() => setBrokenImages(prev => ({ ...prev, [`m-${rawMobSrc}`]: true }))}
                   className="object-cover object-center"
                 />
               </Link>
@@ -233,7 +242,8 @@ export default function HeroSlider({ initialBanners }: HeroSliderProps) {
                 </Link>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       </section>
     </>

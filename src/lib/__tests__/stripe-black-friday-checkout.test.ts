@@ -27,10 +27,11 @@ function buildStripeCheckoutPayload(opts: {
   bfConfig: any;
   couponCode?: string;
   couponCreationFails?: boolean;
+  now?: Date;
 }) {
-  const { subtotal, currency, isBf, bfConfig, couponCode, couponCreationFails } = opts;
+  const { subtotal, currency, isBf, bfConfig, couponCode, couponCreationFails, now } = opts;
   const normalizedCurrency = currency.toLowerCase();
-  const bfCalc = isBf ? calculateBlackFridayDiscount(subtotal, bfConfig) : null;
+  const bfCalc = isBf ? calculateBlackFridayDiscount(subtotal, bfConfig, now) : null;
   const bfDiscountAmount = bfCalc ? bfCalc.discountAmount : 0;
 
   const sessionParams: any = {
@@ -146,6 +147,7 @@ async function runRegressionSuite() {
   // TEST 3: REUSABLE CAMPAIGN SUITE (ACTIVE SIMULATION)
   // -------------------------------------------------------------
   console.log('\n--- TEST 3: REUSABLE CAMPAIGN ENGINE (SIMULATED ACTIVE) ---');
+  const simulatedNow = new Date('2026-11-27T12:00:00+01:00');
   const activeBfConfig: BlackFridayConfig = {
     enabled: true,
     startDate: '2026-11-20T00:00:00+01:00',
@@ -160,6 +162,7 @@ async function runRegressionSuite() {
       currency: 'CHF',
       isBf: true,
       bfConfig: activeBfConfig,
+      now: simulatedNow,
     });
 
     // 1. Validate mathematical accuracy
@@ -229,6 +232,7 @@ async function runRegressionSuite() {
       isBf: true,
       bfConfig: activeBfConfig,
       couponCreationFails: true,
+      now: simulatedNow,
     });
   } catch (err: any) {
     if (err.message === 'STRIPE_COUPON_CREATION_FAILED') {

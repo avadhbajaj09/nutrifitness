@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Flame, Clock, Calendar, Percent, Plus, Trash2, CheckCircle2, AlertCircle, RefreshCw, Zap } from 'lucide-react';
-import { type BlackFridayConfig, calculateBlackFridayDiscount, DEFAULT_BLACK_FRIDAY_CONFIG } from '@/lib/black-friday';
+import { type BlackFridayConfig, calculateBlackFridayDiscount, DEFAULT_BLACK_FRIDAY_CONFIG } from '@/lib/black-friday-shared';
 
 export default function BlackFridayManager() {
   const [config, setConfig] = useState<BlackFridayConfig>(DEFAULT_BLACK_FRIDAY_CONFIG);

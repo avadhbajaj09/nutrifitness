@@ -14,7 +14,7 @@ import {
   DEFAULT_BLACK_FRIDAY_CONFIG,
   type BlackFridayCalculation,
   type BlackFridayConfig
-} from '@/lib/black-friday';
+} from '@/lib/black-friday-shared';
 
 export interface CartItem {
   itemKey: string;

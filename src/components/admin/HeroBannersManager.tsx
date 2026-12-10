@@ -23,7 +23,7 @@ import {
   X,
   Search
 } from 'lucide-react';
-import { DEFAULT_HERO_BANNERS, type HeroBanner } from '@/lib/banners';
+import { DEFAULT_HERO_BANNERS, type HeroBanner } from '@/lib/banners-shared';
 import type { ProductItem } from '@/lib/types';
 
 interface HeroBannersManagerProps {
