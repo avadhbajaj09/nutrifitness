@@ -157,8 +157,16 @@ export default async function HomePage() {
                 href="/boutique-geneve/"
                 className="min-h-[46px] px-6 py-2.5 bg-[#F80404] hover:bg-[#FF3D00] text-black font-black uppercase text-xs rounded-full transition-all inline-flex items-center justify-center gap-2"
               >
-                Infos & Horaires de la Boutique
+                Infos &amp; Horaires de la Boutique
               </Link>
+              <a
+                href="https://wa.me/41792503564?text=Bonjour%20NutriFitness%2C%20je%20souhaite%20r%C3%A9server%20une%20s%C3%A9ance%20ou%20un%20bilan%20coaching."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[46px] px-5 py-2.5 bg-[#25D366] hover:bg-[#1ebe5d] text-black font-black uppercase text-xs rounded-full transition-all inline-flex items-center justify-center gap-2 shadow-md"
+              >
+                💬 Réserver sur WhatsApp
+              </a>
               <a 
                 href="tel:+41792503564"
                 className="min-h-[46px] px-5 py-2.5 bg-white/5 hover:bg-white/10 text-white font-bold text-xs rounded-full border border-white/15 transition-all inline-flex items-center justify-center gap-2"
@@ -213,7 +221,7 @@ export default async function HomePage() {
           </div>
         </div>
 
-        {/* 3 Mobile CTAs (min 44px tap targets) */}
+        {/* Mobile CTAs (min 44px tap targets) */}
         <div className="grid grid-cols-3 gap-2 pt-0.5">
           <a
             href="tel:+41792503564"
@@ -236,6 +244,14 @@ export default async function HomePage() {
             Click &amp; Collect
           </Link>
         </div>
+        <a
+          href="https://wa.me/41792503564?text=Bonjour%20NutriFitness%2C%20je%20souhaite%20r%C3%A9server%20une%20s%C3%A9ance%20ou%20un%20bilan%20coaching."
+          target="_blank"
+          rel="noopener noreferrer"
+          className="min-h-[44px] w-full px-4 py-2.5 bg-[#25D366] hover:bg-[#1ebe5d] text-black font-black uppercase text-xs rounded-xl flex items-center justify-center gap-2 shadow-md active:scale-95 transition-all"
+        >
+          💬 Réserver en ligne sur WhatsApp
+        </a>
 
         {/* Lazy-Loaded 200px Embedded Map */}
         <div className="w-full h-[200px] rounded-xl overflow-hidden border border-white/15 relative">

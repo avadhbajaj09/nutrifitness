@@ -23,7 +23,8 @@ import {
   HelpCircle,
   Phone,
   Mail,
-  User
+  User,
+  MessageCircle
 } from 'lucide-react';
 
 export default function CoachingClient() {
@@ -139,7 +140,7 @@ export default function CoachingClient() {
             </h1>
 
             <p className="text-base sm:text-lg text-[#F80404] font-bold mb-4 font-heading uppercase tracking-wide">
-              Plus de 20 ans d&apos;expertise en nutrition et transformation physique
+              Plus de 12 ans d&apos;expertise en nutrition et transformation physique
             </p>
 
             <p className="text-sm sm:text-base text-white/80 leading-relaxed mb-6">
@@ -187,8 +188,17 @@ export default function CoachingClient() {
                 <Calendar className="w-4 h-4" />
                 <span>Réserver mon bilan gratuit</span>
               </a>
+              <a
+                href="https://wa.me/41792503564?text=Bonjour%20NutriFitness%2C%20je%20souhaite%20r%C3%A9server%20un%20bilan%20coaching%20en%20ligne."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-6 py-4 bg-[#25D366] hover:bg-[#1ebe5d] text-black font-black uppercase tracking-wider text-xs rounded-xl transition-all shadow-lg hover:shadow-[#25D366]/30 active:scale-95"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>Réserver sur WhatsApp</span>
+              </a>
               <div className="flex items-center gap-3 px-5 py-3 rounded-xl bg-white/5 border border-white/10">
-                <span className="text-2xl font-black text-white font-heading">20+</span>
+                <span className="text-2xl font-black text-white font-heading">12+</span>
                 <span className="text-xs text-white/60 leading-tight">Années d&apos;expérience<br />En Suisse & En Ligne</span>
               </div>
             </div>
@@ -208,7 +218,7 @@ export default function CoachingClient() {
               <div className="absolute bottom-4 left-4 right-4 text-center">
                 <p className="text-sm font-black uppercase text-white font-heading">Équipe NutriFitness</p>
                 <p className="text-[11px] text-[#F80404] font-bold">Coach Expert Nutrition Sportive</p>
-                <p className="text-[10px] text-white/60 mt-0.5">20+ ans d&apos;expérience · Suisse</p>
+                <p className="text-[10px] text-white/60 mt-0.5">12+ ans d&apos;expérience · Suisse</p>
               </div>
             </div>
           </div>
@@ -259,7 +269,7 @@ export default function CoachingClient() {
             Pourquoi Nous Faire Confiance ?
           </h2>
           <p className="text-xs sm:text-sm text-white/65 mt-2 leading-relaxed">
-            Depuis plus de 20 ans, nous accompagnons nos clients vers une meilleure santé, une transformation physique durable et des performances optimisées grâce à une approche personnalisée basée sur la science de la nutrition.
+            Depuis plus de 12 ans, nous accompagnons nos clients vers une meilleure santé, une transformation physique durable et des performances optimisées grâce à une approche personnalisée basée sur la science de la nutrition.
           </p>
         </div>
 
@@ -277,7 +287,7 @@ export default function CoachingClient() {
               Expertise & Expérience
             </h3>
             <p className="text-xs text-white/60 leading-relaxed">
-              Bénéficiez de plus de 20 ans d&apos;expérience en nutrition sportive, perte de poids, prise de masse et bien-être général.
+              Bénéficiez de plus de 12 ans d&apos;expérience en nutrition sportive, perte de poids, prise de masse et bien-être général.
             </p>
           </div>
           <div className="p-4 bg-black/40 rounded-2xl border border-white/5 space-y-1.5">
@@ -416,20 +426,32 @@ export default function CoachingClient() {
               />
             </div>
 
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full py-4 px-6 bg-[#F80404] hover:bg-[#FF3D00] text-black font-black uppercase tracking-wider text-xs rounded-xl transition-all shadow-lg hover:shadow-[#F80404]/30 active:scale-98 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-            >
-              {isSubmitting ? (
-                <span>Transmission en cours...</span>
-              ) : (
-                <>
-                  <Send className="w-4 h-4" />
-                  <span>Envoyer ma demande de bilan gratuit</span>
-                </>
-              )}
-            </button>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full py-4 px-6 bg-[#F80404] hover:bg-[#FF3D00] text-black font-black uppercase tracking-wider text-xs rounded-xl transition-all shadow-lg hover:shadow-[#F80404]/30 active:scale-98 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              >
+                {isSubmitting ? (
+                  <span>Transmission en cours...</span>
+                ) : (
+                  <>
+                    <Send className="w-4 h-4" />
+                    <span>Envoyer ma demande de bilan gratuit</span>
+                  </>
+                )}
+              </button>
+
+              <a
+                href="https://wa.me/41792503564?text=Bonjour%20NutriFitness%2C%20je%20souhaite%20r%C3%A9server%20un%20bilan%20coaching%20en%20ligne."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-4 px-6 bg-[#25D366] hover:bg-[#1ebe5d] text-black font-black uppercase tracking-wider text-xs rounded-xl transition-all shadow-lg hover:shadow-[#25D366]/30 active:scale-98 flex items-center justify-center gap-2"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>Réserver via WhatsApp (+41 79 250 35 64)</span>
+              </a>
+            </div>
 
             <p className="text-[10px] text-white/40 text-center pt-2">
               Confidentialité garantie sous la législation suisse (nDSG). Vos données ne seront jamais cédées.

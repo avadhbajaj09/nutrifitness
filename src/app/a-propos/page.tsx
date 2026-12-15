@@ -18,7 +18,7 @@ import {
 
 export const metadata: Metadata = {
   title: 'À Propos de NutriFitness Suisse | NutriFitness.ch',
-  description: 'Découvrez l\'histoire de NutriFitness Suisse, boutique fondée le 15 avril 2015. Plus de 20 ans d\'expertise en nutrition sportive, éthique et rigueur.',
+  description: 'Découvrez l\'histoire de NutriFitness Suisse, boutique fondée le 15 avril 2015. Plus de 12 ans d\'expertise en nutrition sportive, éthique et rigueur.',
   alternates: {
     canonical: 'https://nutrifitness.ch/a-propos/',
   }
@@ -32,7 +32,7 @@ export default function AProposPage() {
     },
     {
       q: 'Qui conseille les clients en boutique et en ligne ?',
-      a: 'Les clients sont directement conseillés par notre équipe d\'experts, forte de plus de 20 ans de pratique en musculation et de 11 ans de gestion spécialisée en nutrition sportive, formée aux sciences de la nutrition. Nos recommandations portent sur l\'alimentation de base, le choix des nutriments et les dosages adaptés, dans le respect absolu de la législation suisse.'
+      a: 'Les clients sont directement conseillés par notre équipe d\'experts, forte de plus de 12 ans de pratique en musculation et de 11 ans de gestion spécialisée en nutrition sportive, formée aux sciences de la nutrition. Nos recommandations portent sur l\'alimentation de base, le choix des nutriments et les dosages adaptés, dans le respect absolu de la législation suisse.'
     },
     {
       q: 'Quelle est votre approche de la supplémentation sportive ?',

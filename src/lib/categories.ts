@@ -661,7 +661,7 @@ export const CATEGORIES_DATA: CategoryData[] = [
     targetKeywords: ["guide compléments alimentaires","ebook nutrition sportive"],
     subcategories: ['Ebook Le Guide Ultime', 'Guides Débutants Gratuits', 'Programmes Diététiques'],
     intro: [
-      "Acquérir les bons compléments est une première étape ; savoir exactement comment les combiner, les doser selon votre morphologie et les synchroniser avec vos séances décuple vos résultats. Fort de 20 ans d'accompagnement terrain à Genève, NutriFitness synthétise son savoir-faire dans des supports pédagogiques clairs et sans jargon.",
+      "Acquérir les bons compléments est une première étape ; savoir exactement comment les combiner, les doser selon votre morphologie et les synchroniser avec vos séances décuple vos résultats. Fort de 12 ans d'accompagnement terrain à Genève, NutriFitness synthétise son savoir-faire dans des supports pédagogiques clairs et sans jargon.",
       "Retrouvez notre ouvrage de référence « Le Guide Ultime des Compléments Alimentaires », disponible en téléchargement immédiat avec accès à vie et mises à jour régulières."
     ],
     buyingGuide: [

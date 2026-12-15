@@ -1004,7 +1004,7 @@ export const BLOG_POSTS: BlogPost[] = [
       'Privilégier des labels contrôlés respectant les normes suisses (DFI / OSAV) sans additifs superflus.'
     ],
     author: 'Marco Scarpantoni',
-    authorRole: 'Fondateur NutriFitness Genève (20+ ans d\'expérience)',
+    authorRole: 'Fondateur NutriFitness Genève (12+ ans d\'expérience)',
     image: '/images/blog/nutriftiness-images33.jpg',
     shortAnswer: 'Ne commencez pas par acheter 10 compléments différents. La trilogie de base d\'une efficacité incontestable repose sur : 1) une bonne Whey pour sécuriser votre quota de protéines, 2) de la Créatine Monohydrate (Creapure®) pour la force, 3) des Oméga 3 et Magnésium pour la santé et le sommeil.',
     sections: [

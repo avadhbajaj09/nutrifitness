@@ -32,7 +32,7 @@ export default function BlogIndexPage() {
     },
     {
       q: 'Qui écrit les articles et dossiers ?',
-      a: 'Les articles et guides sont rédigés et supervisés par l\'équipe d\'experts NutriFitness (coachs en nutrition sportive forts de plus de 20 ans d\'expérience) ainsi que nos spécialistes en préparation physique en Suisse. Chaque dossier mentionne son auteur, sa date de mise à jour et s\'appuie sur la science ISSN. Ces informations ne remplacent pas un avis médical.'
+      a: 'Les articles et guides sont rédigés et supervisés par l\'équipe d\'experts NutriFitness (coachs en nutrition sportive forts de plus de 12 ans d\'expérience) ainsi que nos spécialistes en préparation physique en Suisse. Chaque dossier mentionne son auteur, sa date de mise à jour et s\'appuie sur la science ISSN. Ces informations ne remplacent pas un avis médical.'
     },
     {
       q: 'Les informations des articles sont-elles sourcées scientifiquement ?',

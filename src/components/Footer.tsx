@@ -116,6 +116,7 @@ export default function Footer() {
                 <ul className="space-y-2 text-xs text-white/70">
                   <li><Link href="/mentions-legales/" className="hover:text-white block py-0.5">Mentions Légales</Link></li>
                   <li><Link href="/cgv/" className="hover:text-white block py-0.5">Conditions Générales</Link></li>
+                  <li><Link href="/privacy-policy/" className="hover:text-white block py-0.5">Politique de Confidentialité</Link></li>
                   <li><Link href="/qualite-conservation/" className="hover:text-white block py-0.5">Qualité &amp; DDM</Link></li>
                   <li><Link href="/cookies/" className="hover:text-white block py-0.5">Gestion des Cookies</Link></li>
                   <li>
@@ -229,10 +230,11 @@ export default function Footer() {
           <div>
             <h4 className="text-xs font-black uppercase tracking-widest text-[#F80404] mb-4 font-heading">Conformité & Club</h4>
             <ul className="space-y-1.5 text-[11px] text-white/60 mb-4">
-              <li><Link href="/qualite-conservation/" className="hover:text-white transition-colors">Qualité, Authenticité & DDM</Link></li>
-              <li><Link href="/sante-securite/" className="hover:text-white transition-colors">Santé, Sécurité & Mises en Garde</Link></li>
-              <li><Link href="/mentions-legales/" className="hover:text-white transition-colors">Mentions Légales & Impressum</Link></li>
+              <li><Link href="/qualite-conservation/" className="hover:text-white transition-colors">Qualité, Authenticité &amp; DDM</Link></li>
+              <li><Link href="/sante-securite/" className="hover:text-white transition-colors">Santé, Sécurité &amp; Mises en Garde</Link></li>
+              <li><Link href="/mentions-legales/" className="hover:text-white transition-colors">Mentions Légales &amp; Impressum</Link></li>
               <li><Link href="/cgv/" className="hover:text-white transition-colors">Conditions Générales de Vente (CGV)</Link></li>
+              <li><Link href="/privacy-policy/" className="hover:text-white transition-colors">Politique de Confidentialité</Link></li>
               <li><Link href="/cookies/" className="hover:text-white transition-colors">Politique des Cookies</Link></li>
               <li>
                 <button

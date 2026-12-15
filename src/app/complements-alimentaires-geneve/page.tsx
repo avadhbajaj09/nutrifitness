@@ -61,7 +61,7 @@ export default async function ComplementsAlimentairesGenevePage() {
     },
     {
       q: 'Bénéficie-t-on de conseils personnalisés en magasin à Genève ?',
-      a: 'Oui. Notre équipe (plus de 20 ans de pratique et 11 ans d\'expertise en nutrition sportive) vous oriente en fonction de votre alimentation réelle, de votre pratique physique et de vos objectifs personnels, sans incitation commerciale superflue.'
+      a: 'Oui. Notre équipe (plus de 12 ans de pratique et 11 ans d\'expertise en nutrition sportive) vous oriente en fonction de votre alimentation réelle, de votre pratique physique et de vos objectifs personnels, sans incitation commerciale superflue.'
     },
     {
       q: 'Puis-je commander en ligne et retirer mes compléments gratuitement ?',
@@ -201,7 +201,7 @@ export default async function ComplementsAlimentairesGenevePage() {
                 L&apos;Accompagnement Terrain par Nos Experts
               </h4>
               <p className="text-xs text-white/70">
-                Forts de plus de 20 ans d&apos;expérience pratique en musculation et de 11 ans d&apos;expertise dans la gestion de boutiques spécialisées, nos conseillers vous guident au comptoir pour construire une routine de supplémentation sur mesure en fonction de votre morphologie et de votre budget.
+                Forts de plus de 12 ans d&apos;expérience pratique en musculation et de 11 ans d&apos;expertise dans la gestion de boutiques spécialisées, nos conseillers vous guident au comptoir pour construire une routine de supplémentation sur mesure en fonction de votre morphologie et de votre budget.
               </p>
             </div>
           </div>
