@@ -129,7 +129,7 @@ export function HomeUfolabzSection({ products }: Props) {
   return (
     <section className="mb-8 sm:mb-16" aria-labelledby="ufolabz-home-heading">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-4 sm:mb-8 pb-3 sm:pb-4 border-b border-white/10 px-4 sm:px-0">
-        <div className="flex items-start sm:items-center gap-3.5">
+        <div className="flex items-center gap-3.5">
           <div className="hidden sm:flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/5 border border-white/10 p-2">
             <Image
               src="/images/brands/logo-ufolabz.svg"
@@ -149,9 +149,6 @@ export function HomeUfolabzSection({ products }: Props) {
             >
               Collection Officielle UFOLABZ
             </h2>
-            <p className="text-xs sm:text-sm text-zinc-400 mt-1 max-w-2xl">
-              Formules suisses UFOLABZ : 9 acides aminés essentiels fermentés (EAA + BCAA) et électrolytes d&apos;hydratation, en stock à Genève et en Europe.
-            </p>
           </div>
         </div>
         <Link
