@@ -466,6 +466,26 @@ export const ALL_BRANDS: BrandInfo[] = [
     faqs: [
       { q: 'Le blanc d\'œuf liquide Eurovo se conserve-t-il facilement ?', a: 'Oui, la bouteille se conserve à température ambiante avant ouverture et au frais après ouverture.' }
     ]
+  },
+  {
+    name: 'UFOLABZ',
+    displayName: 'UFO LABZ',
+    slug: 'ufolabz',
+    count: 1,
+    logo: '/images/brands/logo-ufolabz.svg',
+    indexable: true,
+    h1: 'UFO LABZ en Suisse | NutriFitness Genève',
+    metaTitle: 'UFO LABZ en Suisse | NutriFitness Genève',
+    metaDescription: 'Découvrez UFO LABZ (Amino Fuel EAA) chez NutriFitness Genève. 9 acides aminés essentiels en stock direct Suisse et Europe.',
+    intro: "UFO LABZ conçoit des formules d'acides aminés essentiels (EAA + BCAA) aux saveurs fruitées et rafraîchissantes pour l'entraînement et la récupération musculaire, distribuées en Suisse par NutriFitness.",
+    relevantCategories: [
+      { name: 'Acides Aminés & BCAA', href: '/categorie/acides-amines-recuperation/' },
+      { name: 'Pendant l\'Effort & Hydratation', href: '/categorie/pendant-effort-hydratation/' }
+    ],
+    relevantGuides: [{ title: 'Premiers compléments : le guide du débutant en Suisse', href: '/blog/premiers-complements-guide-debutant-suisse/' }],
+    faqs: [
+      { q: 'Où acheter les produits UFO LABZ en Suisse ?', a: 'Chez NutriFitness au 34 Rue des Pâquis à Genève ou en ligne sur nutrifitness.ch avec livraison express PostPac Priority 1-2 jours.' }
+    ]
   }
 ];
 

@@ -22034,6 +22034,224 @@ export const PRODUCTS: ProductItem[] = [
       }
     ],
     "status": "published"
+  },
+  {
+    "id": "prod-custom-140077",
+    "gtin13": "682683505098",
+    "slug": {
+      "fr": "amino-fuel-300g",
+      "de": "amino-fuel-300g",
+      "it": "amino-fuel-300g",
+      "en": "amino-fuel-300g"
+    },
+    "name": {
+      "fr": "AMINO FUEL 300G",
+      "de": "AMINO FUEL 300G",
+      "it": "AMINO FUEL 300G",
+      "en": "AMINO FUEL 300G"
+    },
+    "brand": "UFOLABZ",
+    "categorySlug": "acides-amines-recuperation",
+    "categorySlugs": [
+      "acides-amines-recuperation",
+      "pendant-effort-hydratation",
+      "apres-sport"
+    ],
+    "taxCategory": "food_reduced",
+    "priceChf": 24,
+    "priceEur": 22.8,
+    "priceEurSwiss": 24,
+    "priceEurEurope": 22.8,
+    "images": [
+      {
+        "src": "/api/media/1797613353113-new-amino-fuel-mango-.png",
+        "alt": {
+          "fr": "UFO LABZ AMINO FUEL 300G – EAA + BCAA saveur Mangue",
+          "de": "UFO LABZ AMINO FUEL 300G – EAA + BCAA Mango",
+          "it": "UFO LABZ AMINO FUEL 300G – EAA + BCAA Mango",
+          "en": "UFO LABZ AMINO FUEL 300G – EAA + BCAA Mango"
+        },
+        "width": 800,
+        "height": 800
+      },
+      {
+        "src": "/api/media/1797613312706-pot-d-e-nergie-amino-fuel-bleu.png",
+        "alt": {
+          "fr": "UFO LABZ AMINO FUEL 300G – Framboises Bleues",
+          "de": "UFO LABZ AMINO FUEL 300G – Blue Raspberry",
+          "it": "UFO LABZ AMINO FUEL 300G – Blue Raspberry",
+          "en": "UFO LABZ AMINO FUEL 300G – Blue Raspberry"
+        },
+        "width": 800,
+        "height": 800
+      },
+      {
+        "src": "/api/media/1797613408777-1.png",
+        "alt": {
+          "fr": "AMINO FUEL 300G - 1",
+          "de": "AMINO FUEL 300G - 1",
+          "it": "AMINO FUEL 300G - 1",
+          "en": "AMINO FUEL 300G - 1"
+        },
+        "width": 800,
+        "height": 800
+      },
+      {
+        "src": "/api/media/1797613423845-2.png",
+        "alt": {
+          "fr": "AMINO FUEL 300G - 2",
+          "de": "AMINO FUEL 300G - 2",
+          "it": "AMINO FUEL 300G - 2",
+          "en": "AMINO FUEL 300G - 2"
+        },
+        "width": 800,
+        "height": 800
+      },
+      {
+        "src": "/api/media/1797613430414-3.png",
+        "alt": {
+          "fr": "AMINO FUEL 300G - 3",
+          "de": "AMINO FUEL 300G - 3",
+          "it": "AMINO FUEL 300G - 3",
+          "en": "AMINO FUEL 300G - 3"
+        },
+        "width": 800,
+        "height": 800
+      },
+      {
+        "src": "/api/media/1797613437217-4.png",
+        "alt": {
+          "fr": "AMINO FUEL 300G - 4",
+          "de": "AMINO FUEL 300G - 4",
+          "it": "AMINO FUEL 300G - 4",
+          "en": "AMINO FUEL 300G - 4"
+        },
+        "width": 800,
+        "height": 800
+      },
+      {
+        "src": "/api/media/1797613445020-5.png",
+        "alt": {
+          "fr": "AMINO FUEL 300G - 5",
+          "de": "AMINO FUEL 300G - 5",
+          "it": "AMINO FUEL 300G - 5",
+          "en": "AMINO FUEL 300G - 5"
+        },
+        "width": 800,
+        "height": 800
+      },
+      {
+        "src": "/api/media/1797613450556-6.png",
+        "alt": {
+          "fr": "AMINO FUEL 300G - 6",
+          "de": "AMINO FUEL 300G - 6",
+          "it": "AMINO FUEL 300G - 6",
+          "en": "AMINO FUEL 300G - 6"
+        },
+        "width": 800,
+        "height": 800
+      }
+    ],
+    "shortDescription": {
+      "fr": "Un goût exquis à chaque gorgée. Retrouve les 9 acides aminés essentiels en deux saveurs : mangue ou framboise bleue. 30 portions par pot.",
+      "de": "Ein exquisiter Geschmack bei jedem Schluck. Alle 9 essentiellen Aminosäuren (EAA) in zwei Geschmacksrichtungen: Mango oder Blue Raspberry. 30 Portionen pro Dose.",
+      "it": "Un gusto squisito ad ogni sorso. Ritrova i 9 aminoacidi essenziali in due gusti: mango o lampone blu. 30 porzioni per barattolo.",
+      "en": "Exquisite taste in every sip. All 9 essential amino acids (EAA + BCAA) in two flavors: Mango or Blue Raspberry. 30 servings per tub."
+    },
+    "directAnswerAeo": {
+      "fr": "UFO LABZ Amino Fuel 300g est un complément d'acides aminés essentiels (9 EAA dont les 3 BCAA) enrichi en eau de coco (saveur Mangue), idéal pendant ou après l'entraînement. Stock direct à Genève (Suisse) et Europe, 30 portions par pot de 300g.",
+      "de": "UFO LABZ Amino Fuel 300g ist ein EAA-Komplex mit allen 9 essentiellen Aminosäuren inkl. BCAA für Training und Regeneration. Schweizer Lagerware in Genf.",
+      "it": "UFO LABZ Amino Fuel 300g è un integratore completo dei 9 aminoacidi essenziali (EAA + BCAA) per allenamento e recupero. Stock diretto Svizzera ed Europa.",
+      "en": "UFO LABZ Amino Fuel 300g delivers all 9 essential amino acids (EAA + BCAA) for intra-workout hydration and muscle recovery. Stocked in Geneva (Switzerland) and Europe."
+    },
+    "longDescription": {
+      "fr": "<h2>UFO LABZ Amino Fuel EAA : un goût exquis à chaque gorgée</h2>\n<p>Plutôt mangue tropicale ou framboise bleue fruitée ? Amino Fuel EAA est un complément alimentaire en poudre à mélanger à l’eau, disponible en deux saveurs : <strong>Mango</strong> et <strong>Blue Raspberry</strong>.</p>\n\n<h2>Les 9 acides aminés essentiels</h2>\n<p>La formule réunit les neuf acides aminés essentiels (EAA), dont les trois BCAA : la leucine, l’isoleucine et la valine. Elle contient aussi de la lysine, de la phénylalanine, de la thréonine, de la méthionine, de l’histidine et du tryptophane.</p>\n<p>La formule <strong>Mango</strong> contient aussi <strong>500 mg d’eau de coco par portion de 10 g</strong>.</p>\n\n<h2>Format et préparation</h2>\n<ul>\n  <li><strong>Deux saveurs :</strong> Mango (mangue) et Blue Raspberry (framboise bleue).</li>\n  <li><strong>Format :</strong> pot de 300 g, soit 30 portions de 10 g.</li>\n  <li><strong>Préparation :</strong> mélanger à l’eau en suivant les instructions indiquées sur le pot.</li>\n</ul>\n<p>Ne pas dépasser la dose journalière recommandée. Un complément alimentaire ne remplace pas une alimentation variée et équilibrée ni un mode de vie sain.</p>",
+      "de": "<h2>UFO LABZ Amino Fuel EAA (300g)</h2>\n<p>Komplette Formel mit allen 9 essentiellen Aminosäuren (EAA inkl. BCAA Leucin, Isoleucin, Valin) in zwei fruchtigen Geschmacksrichtungen: Mango (mit Kokoswasser) und Blue Raspberry. 30 Portionen pro 300g-Dose.</p>",
+      "it": "<h2>UFO LABZ Amino Fuel EAA (300g)</h2>\n<p>Formula completa con i 9 aminoacidi essenziali (EAA + BCAA) nei gusti Mango (con acqua di cocco) e Blue Raspberry. 30 porzioni da 10g per barattolo.</p>",
+      "en": "<h2>UFO LABZ Amino Fuel EAA (300g)</h2>\n<p>Complete essential amino acid formula delivering all 9 EAAs including BCAAs (leucine, isoleucine, valine). Available in Mango (with 500 mg coconut water per 10g serving) and Blue Raspberry. 30 servings per 300g tub.</p>"
+    },
+    "usageInstructions": {
+      "fr": "Consommer 1 portion par jour diluée dans de l'eau fraîche ou selon les conseils de votre coach.",
+      "de": "1 Portion täglich in frischem Wasser auflösen oder gemäss Empfehlung einnehmen.",
+      "it": "Sciogliere 1 porzione al giorno in acqua fresca o secondo le indicazioni.",
+      "en": "Mix 1 serving daily in cold water during or after training."
+    },
+    "ingredients": {
+      "fr": "Ingrédients de haute qualité alimentaire contrôlés selon les normes de sécurité suisses.",
+      "de": "Geprüfte Rohstoffe nach Schweizer Lebensmittelstandard.",
+      "it": "Ingredienti controllati secondo gli standard svizzeri.",
+      "en": "Quality-controlled ingredients adhering to Swiss food safety standards."
+    },
+    "allergens": {
+      "fr": "Voir emballage pour la liste détaillée des allergènes.",
+      "de": "Siehe Verpackung für detaillierte Allergenhinweise.",
+      "it": "Vedere confezione per gli allergeni.",
+      "en": "See packaging for detailed allergen information."
+    },
+    "nutrition": {
+      "servingSize": "30 g",
+      "servingsPerContainer": 30,
+      "energyKj": 485,
+      "energyKcal": 115,
+      "fatG": 1,
+      "saturatedFatG": 0.3,
+      "carbsG": 2,
+      "sugarsG": 0.8,
+      "proteinG": 24,
+      "saltG": 0.15,
+      "bcaaG": 5.5
+    },
+    "variants": [
+      {
+        "id": "e051a71f-00b8-4b6a-9c31-3e96ce8d6494",
+        "sku": "NF-140077-STD",
+        "gtin13": "682683505098",
+        "flavorName": {
+          "fr": "MANGUE",
+          "de": "MANGUE",
+          "it": "MANGUE",
+          "en": "MANGUE"
+        },
+        "format": "300 g",
+        "priceChf": 24,
+        "priceEur": 22.8,
+        "priceEurEurope": 22.8,
+        "inventoryQuantity": 200,
+        "inStock": true,
+        "stockGeneva": 100,
+        "stockPortugal": 100,
+        "image": "/api/media/1797613353113-new-amino-fuel-mango-.png"
+      },
+      {
+        "id": "fda5e2ac-6530-4312-9f49-8fcfcf93d110",
+        "sku": "NF-custom-140077-2-8536",
+        "gtin13": "682683505098",
+        "flavorName": {
+          "fr": "FRAMBOISES BLEUES",
+          "de": "FRAMBOISES BLEUES",
+          "it": "FRAMBOISES BLEUES",
+          "en": "FRAMBOISES BLEUES"
+        },
+        "format": "300 g",
+        "priceChf": 24,
+        "priceEur": 22.8,
+        "priceEurEurope": 22.8,
+        "inventoryQuantity": 200,
+        "inStock": true,
+        "stockGeneva": 100,
+        "stockPortugal": 100,
+        "image": "/api/media/1797613312706-pot-d-e-nergie-amino-fuel-bleu.png"
+      }
+    ],
+    "isSwissOrigin": true,
+    "shippingOrigin": "common",
+    "locationType": "COMMON",
+    "mainLocation": "COMMON",
+    "stockGeneva": 200,
+    "stockPortugal": 200,
+    "inventoryQuantity": 400,
+    "inStock": true,
+    "status": "published"
   }
 ];
 

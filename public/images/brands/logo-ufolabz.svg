@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="160" viewBox="0 0 400 160" fill="none">
+  <rect width="400" height="160" rx="20" fill="#111111" fill-opacity="0"/>
+  <g transform="translate(26, 46)">
+    <ellipse cx="34" cy="36" rx="30" ry="12" stroke="#F80404" stroke-width="3.5" fill="none"/>
+    <path d="M18 33 C18 20, 50 20, 50 33" stroke="#FFFFFF" stroke-width="3" fill="none"/>
+    <circle cx="24" cy="36" r="2.5" fill="#FFFFFF"/>
+    <circle cx="34" cy="38" r="2.5" fill="#FFFFFF"/>
+    <circle cx="44" cy="36" r="2.5" fill="#FFFFFF"/>
+  </g>
+  <text x="108" y="92" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="42" letter-spacing="2" fill="#FFFFFF">UFO<tspan fill="#F80404">LABZ</tspan></text>
+  <text x="110" y="114" font-family="Arial, sans-serif" font-weight="700" font-size="11" letter-spacing="5" fill="#A1A1AA">PERFORMANCE NUTRITION</text>
+</svg>
