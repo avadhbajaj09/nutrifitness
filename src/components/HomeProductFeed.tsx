@@ -2,6 +2,7 @@
 
 import React, { useMemo } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import ProductCarousel from '@/components/ProductCarousel';
 import ProductMarquee from '@/components/ProductMarquee';
 import ProductCard from '@/components/ProductCard';
@@ -10,6 +11,10 @@ import { useStore } from '@/context/StoreContext';
 
 interface Props {
   products: ProductItem[];
+}
+
+interface TopSellingProps extends Props {
+  topSellerIds?: string[];
 }
 
 function useVisibleProducts(products: ProductItem[]) {
@@ -59,35 +64,106 @@ export function HomeNewArrivalsSection({ products }: Props) {
   );
 }
 
-export function HomePerformanceSection({ products }: Props) {
+export function HomePerformanceSection({ products, topSellerIds = [] }: TopSellingProps) {
   const visible = useVisibleProducts(products);
-  const performanceCollection = visible.length > 20 
-    ? visible.slice(20, 28) 
-    : visible.slice(0, Math.min(8, visible.length));
+  const topSellingCollection = useMemo(() => {
+    if (visible.length === 0) return [];
+    const rankMap = new Map<string, number>();
+    topSellerIds.forEach((id, idx) => rankMap.set(id.toLowerCase().trim(), idx));
 
-  if (performanceCollection.length === 0) return null;
+    const matched = visible
+      .filter((p) => rankMap.has(p.id.toLowerCase().trim()))
+      .sort(
+        (a, b) =>
+          (rankMap.get(a.id.toLowerCase().trim()) ?? 999) -
+          (rankMap.get(b.id.toLowerCase().trim()) ?? 999)
+      );
+
+    if (matched.length >= 8) {
+      return matched.slice(0, 8);
+    }
+
+    const matchedIds = new Set(matched.map((p) => p.id));
+    const filler = visible.filter((p) => !matchedIds.has(p.id));
+    return [...matched, ...filler].slice(0, 8);
+  }, [visible, topSellerIds]);
+
+  if (topSellingCollection.length === 0) return null;
 
   return (
     <section className="mb-8 sm:mb-16">
       <div className="flex items-end justify-between mb-4 sm:mb-8 pb-3 sm:pb-4 border-b border-white/10 px-4 sm:px-0">
         <div>
           <p className="text-[10px] sm:text-xs font-black uppercase tracking-widest text-[#F80404] mb-0.5 sm:mb-1 font-heading">
-            Gamme Force & Endurance
+            Classement des Ventes · Suisse & Europe
           </p>
           <h2 className="text-lg sm:text-2xl lg:text-3xl font-black text-white uppercase font-heading leading-tight">
-            Collection Performance Suisse
+            Top Produits les Plus Vendus
           </h2>
         </div>
         <Link 
-          href="/boutique/?cat=pre-workout" 
+          href="/boutique/?sort=featured" 
           className="min-h-[44px] flex items-center text-xs font-bold text-[#F80404] sm:text-white/70 hover:text-white uppercase tracking-wider shrink-0"
         >
-          Boosters & Créatines →
+          Toute la boutique →
         </Link>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6 px-4 sm:px-0">
-        {performanceCollection.map((product) => (
+        {topSellingCollection.map((product) => (
+          <ProductCard key={product.id} product={product} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function HomeUfolabzSection({ products }: Props) {
+  const visible = useVisibleProducts(products);
+  const ufolabzProducts = useMemo(() => {
+    return visible.filter((p) => (p.brand || '').toLowerCase().trim() === 'ufolabz');
+  }, [visible]);
+
+  if (ufolabzProducts.length === 0) return null;
+
+  return (
+    <section className="mb-8 sm:mb-16" aria-labelledby="ufolabz-home-heading">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-4 sm:mb-8 pb-3 sm:pb-4 border-b border-white/10 px-4 sm:px-0">
+        <div className="flex items-start sm:items-center gap-3.5">
+          <div className="hidden sm:flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/5 border border-white/10 p-2">
+            <Image
+              src="/images/brands/logo-ufolabz.svg"
+              alt="UFOLABZ"
+              width={40}
+              height={40}
+              className="object-contain h-8 w-8"
+            />
+          </div>
+          <div>
+            <p className="text-[10px] sm:text-xs font-black uppercase tracking-widest text-[#F80404] mb-0.5 sm:mb-1 font-heading">
+              Nouvelle Marque · Acides Aminés & Hydratation
+            </p>
+            <h2
+              id="ufolabz-home-heading"
+              className="text-lg sm:text-2xl lg:text-3xl font-black text-white uppercase font-heading leading-tight"
+            >
+              Collection Officielle UFOLABZ
+            </h2>
+            <p className="text-xs sm:text-sm text-zinc-400 mt-1 max-w-2xl">
+              Formules suisses UFOLABZ : 9 acides aminés essentiels fermentés (EAA + BCAA) et électrolytes d&apos;hydratation, en stock à Genève et en Europe.
+            </p>
+          </div>
+        </div>
+        <Link
+          href="/marque/ufolabz/"
+          className="min-h-[44px] flex items-center text-xs font-bold text-[#F80404] sm:text-white/70 hover:text-white uppercase tracking-wider shrink-0"
+        >
+          Voir toute la gamme UFOLABZ →
+        </Link>
+      </div>
+
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6 px-4 sm:px-0">
+        {ufolabzProducts.map((product) => (
           <ProductCard key={product.id} product={product} />
         ))}
       </div>

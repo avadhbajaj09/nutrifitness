@@ -15,12 +15,16 @@ import HomeFAQ from '@/components/HomeFAQ';
 import { PRODUCTS } from '@/lib/catalog';
 import { getHiddenProductSlugs } from '@/lib/hiddenProducts';
 import { getActiveHeroBanners } from '@/lib/banners';
+import { getTopSellingProductIds } from '@/lib/topSellers';
 import { 
   HomeMarqueeSection, 
   HomeBestsellersSection, 
   HomeNewArrivalsSection, 
-  HomePerformanceSection 
+  HomePerformanceSection,
+  HomeUfolabzSection
 } from '@/components/HomeProductFeed';
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: 'Nutrition sportive Suisse | Whey, créatine & compléments',
@@ -31,9 +35,10 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const [hiddenSlugs, heroBanners] = await Promise.all([
+  const [hiddenSlugs, heroBanners, topSellerIds] = await Promise.all([
     getHiddenProductSlugs(),
-    getActiveHeroBanners()
+    getActiveHeroBanners(),
+    getTopSellingProductIds(16)
   ]);
   const physicalProducts = PRODUCTS.filter(p => {
     const slug = (p.slug?.fr || '').toLowerCase().trim();
@@ -122,8 +127,11 @@ export default async function HomePage() {
       {/* 7. NEW ARRIVALS CAROUSEL (Filtered by country) */}
       <HomeNewArrivalsSection products={physicalProducts} />
 
-      {/* 8. PERFORMANCE COLLECTION (Curated Grid filtered by country) */}
-      <HomePerformanceSection products={physicalProducts} />
+      {/* 8. TOP SELLING PRODUCTS (Ranked by live order history & filtered by country) */}
+      <HomePerformanceSection products={physicalProducts} topSellerIds={topSellerIds} />
+
+      {/* 8B. UFOLABZ COLLECTION (Filtered by country) */}
+      <HomeUfolabzSection products={physicalProducts} />
 
       {/* 9. SWISS BOUTIQUE SHOWCASE */}
       {/* Desktop Showcase (Unchanged) */}
