@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getAdminSupabase } from '@/lib/supabase';
+import { forwardInboundEmailToAdminHotmail } from '@/lib/email/inbound-sync';
 
 export const dynamic = 'force-dynamic';
 
@@ -96,7 +97,23 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
-    return NextResponse.json({ success: true, id: inserted?.id });
+    // Also forward website contact submission to Marco's Hotmail immediately
+    const forward = await forwardInboundEmailToAdminHotmail({
+      sourceLabel: 'Formulaire de Contact Web',
+      recipientAddresses: ['info@nutrifitness.ch'],
+      fromName: name || email,
+      fromEmail: email,
+      replyTo: email,
+      subject: cleanSubject,
+      bodyHtml: htmlBody,
+      bodyText: message,
+      receivedAt: inserted?.created_at || new Date().toISOString(),
+    }).catch((err) => {
+      console.warn('[Inbound Contact Forward Warning]', err);
+      return { forwarded: false };
+    });
+
+    return NextResponse.json({ success: true, id: inserted?.id, forwarded: Boolean(forward?.forwarded) });
   } catch (err: any) {
     console.error('[Inbound Contact Error]', err);
     return NextResponse.json({ error: err.message }, { status: 500 });

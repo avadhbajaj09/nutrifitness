@@ -13,7 +13,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Aucun fichier fourni' }, { status: 400 });
     }
 
-    // Limit attachment size to 15MB
+    // Limit individual attachment size to 15MB (within Resend's 40MB total limit)
     const MAX_SIZE = 15 * 1024 * 1024;
     if (file.size > MAX_SIZE) {
       return NextResponse.json({ error: 'Le fichier dépasse la taille maximale de 15 Mo' }, { status: 400 });
@@ -21,13 +21,16 @@ export async function POST(req: Request) {
 
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
-    const base64 = buffer.toString('base64');
 
     const cleanFilename = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
     const filename = `${Date.now()}_${cleanFilename}`;
     const storedPath = `attachments/${filename}`;
+    const contentType = file.type || 'application/octet-stream';
 
     let publicUrl = '';
+    let storedInDb = false;
+    let inlineBase64: string | undefined;
+
     try {
       const pool = getPgPool();
       await pool.query(
@@ -38,11 +41,13 @@ export async function POST(req: Request) {
                data = EXCLUDED.data,
                size_bytes = EXCLUDED.size_bytes,
                updated_at = NOW()`,
-        [filename, file.type || 'application/octet-stream', buffer, buffer.byteLength]
+        [filename, contentType, buffer, buffer.byteLength]
       );
       publicUrl = `/api/media/${filename}`;
+      storedInDb = true;
     } catch (dbErr) {
-      console.warn('[Upload Attachment] DB media store failed, returning inline base64:', dbErr);
+      console.warn('[Upload Attachment] DB media store failed, falling back to inline base64:', dbErr);
+      inlineBase64 = buffer.toString('base64');
     }
 
     return NextResponse.json({
@@ -50,10 +55,11 @@ export async function POST(req: Request) {
       attachment: {
         filename: file.name,
         size: file.size,
-        contentType: file.type || 'application/octet-stream',
+        contentType,
         url: publicUrl,
         path: storedPath,
-        base64,
+        mediaFilename: storedInDb ? filename : undefined,
+        ...(inlineBase64 ? { base64: inlineBase64 } : {}),
       },
     });
   } catch (err: any) {

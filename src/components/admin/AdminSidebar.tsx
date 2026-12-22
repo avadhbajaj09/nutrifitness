@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
@@ -41,6 +41,22 @@ export default function AdminSidebar({
 }: AdminSidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const [unreadMailCount, setUnreadMailCount] = useState<number>(0);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/mail?folder=inbox&limit=10&sync=0')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && typeof data?.counts?.inboxUnread === 'number') {
+          setUnreadMailCount(data.counts.inboxUnread);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const isLocationPage = pathname?.startsWith('/admin/products');
 
@@ -113,7 +129,7 @@ export default function AdminSidebar({
       id: 'mail',
       label: 'Messagerie (Mail)',
       icon: Mail,
-      badge: undefined,
+      badge: unreadMailCount > 0 ? unreadMailCount : undefined,
       href: '/mail',
       isRoute: true,
     },

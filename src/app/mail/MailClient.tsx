@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import {
   Inbox,
   Send,
@@ -40,6 +41,7 @@ interface Attachment {
   contentType?: string;
   url?: string;
   path?: string;
+  mediaFilename?: string;
   base64?: string;
 }
 
@@ -98,6 +100,7 @@ export default function MailClient() {
   const [composeAttachments, setComposeAttachments] = useState<Attachment[]>([]);
   const [isUploading, setIsUploading] = useState<boolean>(false);
   const [isSending, setIsSending] = useState<boolean>(false);
+  const [isDraggingFiles, setIsDraggingFiles] = useState<boolean>(false);
   const [composeError, setComposeError] = useState<string | null>(null);
   const [composeSuccess, setComposeSuccess] = useState<string | null>(null);
 
@@ -105,6 +108,8 @@ export default function MailClient() {
   const [mobileView, setMobileView] = useState<'list' | 'detail'>('list');
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const searchParams = useSearchParams();
+  const composeAutoOpenedRef = useRef<boolean>(false);
 
   // Check stored auth
   useEffect(() => {
@@ -163,6 +168,27 @@ export default function MailClient() {
       fetchEmails(activeFolder, debouncedSearch);
     }
   }, [isAuthenticated, activeFolder, debouncedSearch]);
+
+  useEffect(() => {
+    if (isAuthenticated && !composeAutoOpenedRef.current && searchParams?.get('compose') === '1') {
+      composeAutoOpenedRef.current = true;
+      handleOpenCompose();
+    }
+  }, [isAuthenticated, searchParams]);
+
+  const handleManualSync = async () => {
+    setIsLoading(true);
+    try {
+      await fetch('/api/mail/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ limit: 50 }),
+      });
+    } catch (err) {
+      console.error('Manual sync error:', err);
+    }
+    await fetchEmails();
+  };
 
   // Handle Login
   const handleLogin = (e: React.FormEvent) => {
@@ -316,6 +342,9 @@ export default function MailClient() {
 
   // Open Compose
   const handleOpenCompose = (replyToEmail?: EmailItem) => {
+    setComposeCc('');
+    setComposeBcc('');
+    setComposeAttachments([]);
     if (replyToEmail) {
       setComposeTo(replyToEmail.reply_to || replyToEmail.from_email);
       setComposeSubject(replyToEmail.subject.startsWith('Re:') ? replyToEmail.subject : `Re: ${replyToEmail.subject}`);
@@ -323,28 +352,23 @@ export default function MailClient() {
       setComposeBody(quoteHeader + (replyToEmail.body_text || ''));
     } else {
       setComposeTo('');
-      setComposeCc('');
-      setComposeBcc('');
       setComposeSubject('');
       setComposeBody('');
-      setComposeAttachments([]);
     }
     setComposeError(null);
     setComposeSuccess(null);
     setIsComposeOpen(true);
   };
 
-  // File Upload Handler
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
+  const uploadAttachmentFiles = async (files: FileList | File[]) => {
+    const fileArray = Array.from(files);
+    if (fileArray.length === 0) return;
 
     setIsUploading(true);
     setComposeError(null);
 
     try {
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
+      for (const file of fileArray) {
         const formData = new FormData();
         formData.append('file', file);
 
@@ -364,6 +388,13 @@ export default function MailClient() {
     } finally {
       setIsUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
+  // File Upload Handler
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) {
+      await uploadAttachmentFiles(e.target.files);
     }
   };
 
@@ -403,6 +434,12 @@ export default function MailClient() {
       setTimeout(() => {
         setIsComposeOpen(false);
         setComposeSuccess(null);
+        setComposeTo('');
+        setComposeCc('');
+        setComposeBcc('');
+        setComposeSubject('');
+        setComposeBody('');
+        setComposeAttachments([]);
         fetchEmails();
       }, 1200);
     } catch (err: any) {
@@ -566,10 +603,10 @@ export default function MailClient() {
         {/* Top Right Actions */}
         <div className="flex items-center gap-2">
           <button
-            onClick={() => fetchEmails()}
+            onClick={handleManualSync}
             disabled={isLoading}
             className="p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors"
-            title="Rafraîchir les e-mails"
+            title="Synchroniser et rafraîchir les e-mails"
           >
             <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-red-600' : ''}`} />
           </button>
@@ -674,14 +711,20 @@ export default function MailClient() {
               <span>Statut Services</span>
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
             </div>
-            <div className="space-y-1 text-slate-500">
+            <div className="space-y-1.5 text-slate-500">
               <div className="flex items-center justify-between">
                 <span>Resend API</span>
                 <span className="text-emerald-600 font-medium">Connecté</span>
               </div>
               <div className="flex items-center justify-between">
-                <span>Supabase DB</span>
-                <span className="text-emerald-600 font-medium">Connecté</span>
+                <span>Base PostgreSQL</span>
+                <span className="text-emerald-600 font-medium">Connectée</span>
+              </div>
+              <div className="pt-1.5 mt-1.5 border-t border-slate-100">
+                <div className="text-[10px] font-semibold text-slate-600 mb-0.5">Transfert Auto Entrant :</div>
+                <div className="text-[10px] text-emerald-700 font-medium break-all">
+                  → marco.scarpantoni@hotmail.com
+                </div>
               </div>
             </div>
           </div>
@@ -1021,8 +1064,27 @@ export default function MailClient() {
       {/* COMPOSE EMAIL MODAL                                       */}
       {/* --------------------------------------------------------- */}
       {isComposeOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden max-h-[90vh] animate-in fade-in zoom-in-95 duration-150">
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4"
+          onDragOver={(e) => {
+            e.preventDefault();
+            setIsDraggingFiles(true);
+          }}
+          onDragLeave={(e) => {
+            e.preventDefault();
+            if (e.currentTarget === e.target) setIsDraggingFiles(false);
+          }}
+          onDrop={(e) => {
+            e.preventDefault();
+            setIsDraggingFiles(false);
+            if (e.dataTransfer?.files?.length) {
+              uploadAttachmentFiles(e.dataTransfer.files);
+            }
+          }}
+        >
+          <div className={`w-full max-w-2xl bg-white rounded-2xl shadow-2xl border-2 flex flex-col overflow-hidden max-h-[90vh] animate-in fade-in zoom-in-95 duration-150 ${
+            isDraggingFiles ? 'border-red-500 ring-4 ring-red-500/20' : 'border-slate-200'
+          }`}>
             
             {/* Modal Header */}
             <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
@@ -1145,9 +1207,9 @@ export default function MailClient() {
                     rows={10}
                     value={composeBody}
                     onChange={(e) => setComposeBody(e.target.value)}
-                    placeholder="Écrivez votre message ici..."
+                    placeholder="Écrivez votre message ici... (ou glissez-déposez des documents directement sur cette fenêtre)"
                     className="w-full text-xs text-slate-900 focus:outline-none bg-slate-50/50 p-3 rounded-xl border border-slate-200 focus:border-red-600 focus:bg-white resize-y font-sans leading-relaxed"
-                    required
+                    required={composeAttachments.length === 0}
                   />
                 </div>
 
@@ -1168,7 +1230,7 @@ export default function MailClient() {
               </div>
 
               {/* Modal Footer Controls */}
-              <div className="px-5 py-3.5 border-t border-slate-200 flex items-center justify-between bg-slate-50">
+              <div className="px-5 py-3.5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50">
                 <div className="flex items-center gap-2">
                   <input
                     ref={fileInputRef}
@@ -1185,8 +1247,11 @@ export default function MailClient() {
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-xs font-medium text-slate-700 transition-colors"
                   >
                     <Paperclip className={`w-3.5 h-3.5 text-slate-500 ${isUploading ? 'animate-spin' : ''}`} />
-                    {isUploading ? 'Téléchargement...' : 'Joindre un fichier'}
+                    {isUploading ? 'Téléchargement...' : 'Joindre un document'}
                   </button>
+                  <span className="hidden sm:inline text-[11px] text-slate-400">
+                    PDF, Word, Excel, Images (max 15 Mo)
+                  </span>
                 </div>
 
                 <div className="flex items-center gap-2">

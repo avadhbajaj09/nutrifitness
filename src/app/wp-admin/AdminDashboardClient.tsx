@@ -2558,6 +2558,14 @@ export default function AdminDashboardClient() {
                 </button>
               </div>
               <Link
+                href="/mail?compose=1"
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 rounded-xl shadow-xs transition-colors"
+                title={adminLang === 'fr' ? 'Composer un e-mail / envoyer des documents' : 'Compose email & send documents'}
+              >
+                <Mail className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">{adminLang === 'fr' ? 'Écrire Email / Doc' : 'Compose Email'}</span>
+              </Link>
+              <Link
                 href="/"
                 target="_blank"
                 rel="noopener noreferrer"
