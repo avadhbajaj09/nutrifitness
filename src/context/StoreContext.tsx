@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
 import { getLocalized } from '@/lib/types';
 import type { SupportedLocale } from '@/lib/types';
+import { findExactVariant } from '@/lib/variantUtils';
 import { TRANSLATIONS, TranslationDictionary, SupportedCurrency } from '@/lib/translations';
 import { formatPrice as taxFormatPrice, convertPrice as taxConvertPrice } from '@/lib/tax';
 import { isEbookItem } from '@/lib/reviews';
@@ -18,6 +19,7 @@ import {
 
 export interface CartItem {
   itemKey: string;
+  variantId?: string;
   sku?: string;
   id: string;
   slug: string;
@@ -71,7 +73,7 @@ interface StoreContextType {
   };
   formatPrice: (amountChfOrProduct: any, amountEur?: number) => string;
   convertPrice: (amountChfOrProduct: any, amountEur?: number) => number;
-  addToCart: (product: any, options?: { quantity?: number; flavor?: string; size?: string; price?: number; image?: string; stockGeneva?: number; stockPortugal?: number }) => void;
+  addToCart: (product: any, options?: { quantity?: number; flavor?: string; size?: string; price?: number; image?: string; stockGeneva?: number; stockPortugal?: number; variantId?: string; sku?: string }) => void;
   removeFromCart: (itemKey: string) => void;
   updateQuantity: (itemKey: string, delta: number) => void;
   clearCart: () => void;
@@ -100,6 +102,7 @@ interface StoreContextType {
   getProductStock: (itemOrSlug: any, variantKey?: string) => { inStock: boolean; total: number; geneva: number; portugal: number } | null;
   refreshStock: () => Promise<void>;
   catalogOverrides: Record<string, any>;
+  extraCatalogProducts: any[];
   getCatalogOverride: (itemOrSlug: any) => any;
   refreshCatalogOverrides: () => Promise<void>;
   blackFriday: BlackFridayCalculation;
@@ -293,6 +296,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   };
 
   const [catalogOverrides, setCatalogOverrides] = useState<Record<string, any>>({});
+  const [extraCatalogProducts, setExtraCatalogProducts] = useState<any[]>([]);
 
   const refreshCatalogOverrides = async () => {
     try {
@@ -300,6 +304,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       if (res.ok) {
         const data = await res.json();
         if (data.overrides) setCatalogOverrides(data.overrides);
+        if (Array.isArray(data.extraProducts)) setExtraCatalogProducts(data.extraProducts);
       }
     } catch {}
   };
@@ -579,20 +584,28 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     }, 3200);
   };
 
-  const addToCart = (product: any, options: { quantity?: number; flavor?: string; size?: string; price?: number; image?: string; stockGeneva?: number; stockPortugal?: number } = {}) => {
+  const addToCart = (product: any, options: { quantity?: number; flavor?: string; size?: string; price?: number; image?: string; stockGeneva?: number; stockPortugal?: number; variantId?: string; sku?: string } = {}) => {
     const isEbook = isEbookItem(product);
     const quantity = isEbook ? 1 : (options.quantity || 1);
+    const ovr = getCatalogOverride(product);
+    const effectiveProduct = ovr ? {
+      ...product,
+      priceChf: (typeof ovr.priceChf === 'number' && ovr.priceChf > 0) ? ovr.priceChf : product.priceChf,
+      variants: Array.isArray(ovr.variants) && ovr.variants.length > 0 ? ovr.variants : product.variants,
+      images: Array.isArray(ovr.images) && ovr.images.length > 0 ? ovr.images : product.images,
+    } : product;
+
     // Resolve flavor intelligently if product has variants
-    let resolvedFlavor = options.flavor || product.flavor;
-    if ((!resolvedFlavor || resolvedFlavor === 'Standard') && Array.isArray(product.variants) && product.variants.length > 0) {
-      const hasActualStandard = product.variants.some((v: any) => {
+    let resolvedFlavor = options.flavor || effectiveProduct.flavor;
+    if ((!resolvedFlavor || resolvedFlavor === 'Standard') && !options.variantId && Array.isArray(effectiveProduct.variants) && effectiveProduct.variants.length > 0) {
+      const hasActualStandard = effectiveProduct.variants.some((v: any) => {
         const fn = typeof v.flavorName === 'object' && v.flavorName !== null
           ? (v.flavorName[locale] || v.flavorName.fr || v.flavorName.en)
           : v.flavorName;
         return fn === 'Standard' || fn === 'standard';
       });
       if (!hasActualStandard) {
-        const candidate = product.variants.find((v: any) => v.inStock && (v.stockGeneva > 0 || v.stockPortugal > 0)) || product.variants[0];
+        const candidate = effectiveProduct.variants.find((v: any) => v.inStock && (v.stockGeneva > 0 || v.stockPortugal > 0)) || effectiveProduct.variants[0];
         if (candidate?.flavorName) {
           const fn = typeof candidate.flavorName === 'object' && candidate.flavorName !== null
             ? (candidate.flavorName[locale] || candidate.flavorName.fr || candidate.flavorName.en)
@@ -602,20 +615,26 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       }
     }
 
-    const rawFlavor = resolvedFlavor || 'Standard';
-    const flavor = typeof rawFlavor === 'object' && rawFlavor !== null
-      ? (rawFlavor[locale] || rawFlavor.fr || rawFlavor.en || 'Standard')
-      : String(rawFlavor || 'Standard');
-
-    const matchedVariant = product.variants?.find((v: any) => {
+    const matchedVariant = findExactVariant(effectiveProduct, {
+      variantId: options.variantId,
+      sku: options.sku,
+      flavor: resolvedFlavor,
+      format: options.size,
+      locale,
+    }) || effectiveProduct.variants?.find((v: any) => {
       const vFlav = typeof v.flavorName === 'object' && v.flavorName !== null
         ? (v.flavorName[locale] || v.flavorName.fr || v.flavorName.en)
         : v.flavorName;
       if (!vFlav) return false;
-      const sNorm = (flavor || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+      const sNorm = String(resolvedFlavor || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
       const vNorm = String(vFlav).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
       return sNorm === vNorm || sNorm.includes(vNorm) || vNorm.includes(sNorm);
     });
+
+    const rawFlavor = resolvedFlavor || matchedVariant?.flavorName || 'Standard';
+    const flavor = typeof rawFlavor === 'object' && rawFlavor !== null
+      ? (rawFlavor[locale] || rawFlavor.fr || rawFlavor.en || 'Standard')
+      : String(rawFlavor || 'Standard');
 
     const variantFormat = matchedVariant?.format;
     const rawSize = options.size || variantFormat || product.size || (isEbook ? 'Format PDF' : 'Format standard');
@@ -623,34 +642,37 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       ? (rawSize[locale] || rawSize.fr || rawSize.en || 'Format standard')
       : String(rawSize || 'Format standard');
 
-    const resolvedPriceInfo = getProductPricing(product, matchedVariant);
+    const resolvedPriceInfo = getProductPricing(effectiveProduct, matchedVariant);
     const price = Number(options.price !== undefined ? options.price : resolvedPriceInfo.price);
-    const baseChfPrice = matchedVariant?.priceChf ?? product.priceChf ?? price;
+    const baseChfPrice = matchedVariant?.priceChf ?? effectiveProduct.priceChf ?? price;
     
     // Resolve specific flavor image if variant has packshot
-    let image = options.image || matchedVariant?.image || product.image;
+    let image = options.image || matchedVariant?.image || effectiveProduct.image;
     if (!image) {
-      image = (product.images && product.images[0] ? product.images[0].src : '/images/placeholder.webp');
+      image = (effectiveProduct.images && effectiveProduct.images[0] ? effectiveProduct.images[0].src : '/images/placeholder.webp');
     }
-    const rawSlug = getLocalized(product.slug, locale) || product.id || 'produit';
+    const rawSlug = getLocalized(effectiveProduct.slug, locale) || effectiveProduct.id || 'produit';
     const slug = typeof rawSlug === 'object' && rawSlug !== null ? (rawSlug[locale] || rawSlug.fr || 'produit') : String(rawSlug || 'produit');
 
-    const rawName = getLocalized(product.name, locale) || product.name || 'Produit';
+    const rawName = getLocalized(effectiveProduct.name, locale) || effectiveProduct.name || 'Produit';
     const name = typeof rawName === 'object' && rawName !== null ? (rawName[locale] || rawName.fr || 'Produit') : String(rawName || 'Produit');
 
-    const rawBrand = product.brand || 'NutriFitness';
+    const rawBrand = effectiveProduct.brand || 'NutriFitness';
     const brand = typeof rawBrand === 'object' && rawBrand !== null ? (rawBrand[locale] || rawBrand.fr || 'NutriFitness') : String(rawBrand || 'NutriFitness');
 
-    const itemKey = `${product.id || slug}-${flavor}-${size}`;
-    const isCommon = product.locationType === 'COMMON' || product.shippingOrigin === 'common';
+    const variantTag = matchedVariant?.id || options.variantId || matchedVariant?.sku || '';
+    const itemKey = `${product.id || slug}-${flavor}-${size}${variantTag ? `-${variantTag}` : ''}`;
+    const isCommon = effectiveProduct.locationType === 'COMMON' || effectiveProduct.shippingOrigin === 'common';
 
-    const stockCheck = !isEbook ? getProductStock(product, flavor) : null;
+    const stockCheck = !isEbook
+      ? (getProductStock(effectiveProduct, matchedVariant?.id) || getProductStock(effectiveProduct, matchedVariant?.sku) || getProductStock(effectiveProduct, flavor))
+      : null;
     const effectiveStockGeneva = typeof options.stockGeneva === 'number'
       ? options.stockGeneva
-      : (stockCheck ? stockCheck.geneva : product.stockGeneva);
+      : (stockCheck ? stockCheck.geneva : (typeof matchedVariant?.stockGeneva === 'number' ? matchedVariant.stockGeneva : effectiveProduct.stockGeneva));
     const effectiveStockPortugal = typeof options.stockPortugal === 'number'
       ? options.stockPortugal
-      : (stockCheck ? stockCheck.portugal : product.stockPortugal);
+      : (stockCheck ? stockCheck.portugal : (typeof matchedVariant?.stockPortugal === 'number' ? matchedVariant.stockPortugal : effectiveProduct.stockPortugal));
 
     const isSwissDest = (countryCode || 'CH').toUpperCase() === 'CH' || (countryCode || 'CH').toUpperCase() === 'LI';
 
@@ -766,8 +788,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           ...prev,
           {
             itemKey,
+            variantId: matchedVariant?.id || options.variantId,
             id: product.id || slug,
-            sku: matchedVariant?.sku || product.sku,
+            sku: options.sku || matchedVariant?.sku || product.sku,
             slug,
             name,
             brand,
@@ -1016,6 +1039,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         getProductStock,
         refreshStock,
         catalogOverrides,
+        extraCatalogProducts,
         getCatalogOverride,
         refreshCatalogOverrides,
         blackFriday,

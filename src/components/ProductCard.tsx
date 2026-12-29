@@ -8,6 +8,7 @@ import { ProductItem, getLocalized } from '@/lib/types';
 import { DeliveryEstimate } from '@/components/delivery/DeliveryEstimate';
 import { getProductOriginType } from '@/lib/translations';
 import { isProductDeliverableToCountry } from '@/lib/delivery/defaults';
+import { getMinVariantPriceChf, hasVaryingVariantPrices } from '@/lib/variantUtils';
 
 interface ProductCardProps {
   product: ProductItem;
@@ -68,13 +69,19 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
     setImgSrc(activeOverride?.images?.[0]?.src || product.images?.[0]?.src || '/images/placeholder.webp');
   }, [product.images, getCatalogOverride, product]);
 
-  const effectiveProductForPricing = override?.priceChf ? {
+  const effectiveProductForPricing = override ? {
     ...product,
-    priceChf: override.priceChf,
-    compareAtPriceChf: override.compareAtPriceChf
+    priceChf: (override.priceChf && override.priceChf > 0) ? override.priceChf : product.priceChf,
+    compareAtPriceChf: override.compareAtPriceChf ?? product.compareAtPriceChf,
+    variants: Array.isArray(override.variants) && override.variants.length > 0 ? override.variants : product.variants,
   } : product;
 
-  const pricing = getProductPricing(effectiveProductForPricing);
+  const hasMultiPrices = hasVaryingVariantPrices(effectiveProductForPricing);
+  const pricingProduct = hasMultiPrices
+    ? { ...effectiveProductForPricing, priceChf: getMinVariantPriceChf(effectiveProductForPricing) }
+    : effectiveProductForPricing;
+
+  const pricing = getProductPricing(pricingProduct);
   const compareAtPrice = pricing.compareAt;
   const discountPercent = compareAtPrice && compareAtPrice > pricing.price ? Math.round(((compareAtPrice - pricing.price) / compareAtPrice) * 100) : 0;
   const hasStock = ((effectiveGen ?? 0) + (effectivePt ?? 0)) > 0;

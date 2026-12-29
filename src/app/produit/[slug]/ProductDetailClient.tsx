@@ -19,6 +19,13 @@ import { trackViewItem, trackMetaViewContent } from '@/lib/analytics';
 import { getRelevantGuideForProduct } from '@/lib/blog';
 import { BookOpen, ArrowRight } from 'lucide-react';
 import { sanitizeProductHtml } from '@/lib/formatContent';
+import {
+  getWeightFormatGroups,
+  findExactVariant,
+  resolveVariantFormat,
+  stripWeightFromFlavorLabel,
+  normalizeTextKey,
+} from '@/lib/variantUtils';
 
 interface Props {
   product: ProductItem;
@@ -26,28 +33,40 @@ interface Props {
 }
 
 export default function ProductDetailClient({ product, relatedProducts }: Props) {
-  const { addToCart, formatPrice, locale, countryCode, currency, t, getProductStock, blackFriday } = useStore();
+  const { addToCart, formatPrice, locale, countryCode, currency, t, getProductStock, getCatalogOverride, blackFriday } = useStore();
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
     setMounted(true);
   }, []);
 
+  const liveOverride = getCatalogOverride ? getCatalogOverride(product) : null;
+  const effectiveProduct = React.useMemo(() => {
+    if (!liveOverride) return product;
+    return {
+      ...product,
+      name: liveOverride.name ? { ...product.name, fr: liveOverride.name } : product.name,
+      priceChf: (typeof liveOverride.priceChf === 'number' && liveOverride.priceChf > 0) ? liveOverride.priceChf : product.priceChf,
+      variants: Array.isArray(liveOverride.variants) && liveOverride.variants.length > 0 ? liveOverride.variants : product.variants,
+      images: Array.isArray(liveOverride.images) && liveOverride.images.length > 0 ? liveOverride.images : product.images,
+    };
+  }, [product, liveOverride]);
+
   const [activeTab, setActiveTab] = useState<'desc' | 'usage' | 'nutrition' | 'faq'>('desc');
   const [mobileOpenSection, setMobileOpenSection] = useState<string | null>('desc');
-  const defaultFlavor = (() => {
-    if (product.id === 'prod-11269' || product.slug?.fr === 'big-lean-mass-gainer' || product.slug?.en === 'big-lean-mass-gainer') {
-      const van = product.variants?.find(v => (v.flavorName?.fr || '').toLowerCase().includes('vanil'));
-      if (van?.flavorName?.fr) return van.flavorName.fr;
+  const initialVariant = (() => {
+    const vars = effectiveProduct.variants || [];
+    if (effectiveProduct.id === 'prod-11269' || effectiveProduct.slug?.fr === 'big-lean-mass-gainer' || effectiveProduct.slug?.en === 'big-lean-mass-gainer') {
+      const van = vars.find((v: any) => (v.flavorName?.fr || '').toLowerCase().includes('vanil'));
+      if (van) return van;
     }
-    return product.variants?.find(v => (v.stockGeneva || 0) > 0)?.flavorName?.fr ||
-      product.variants?.find(v => v.inStock)?.flavorName?.fr ||
-      getLocalized(product.variants?.[0]?.flavorName, locale) ||
-      'Standard';
+    return vars.find((v: any) => (v.stockGeneva || 0) > 0) || vars.find((v: any) => v.inStock) || vars[0];
   })();
+  const defaultFlavor = initialVariant?.flavorName?.fr || getLocalized(initialVariant?.flavorName, locale) || 'Standard';
+  const [selectedVariantId, setSelectedVariantId] = useState<string | undefined>(initialVariant?.id);
   const [selectedFlavor, setSelectedFlavor] = useState<string>(defaultFlavor);
   const [quantity, setQuantity] = useState<number>(1);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
-  const productFaqs = getProductFaqs(product);
+  const productFaqs = getProductFaqs(effectiveProduct);
 
   const slug = getLocalized(product.slug, locale);
   const name = getLocalized(product.name, locale);
@@ -63,32 +82,31 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
   const categoryHref = category ? `/categorie/${category.slug}/` : '/boutique/';
   const relevantGuide = getRelevantGuideForProduct(product.categorySlug, name);
 
-  const selectedVariant = product.variants?.find(v => {
-    if (!v.flavorName) return false;
-    const sNorm = (selectedFlavor || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
-    const fnEn = (v.flavorName.en || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
-    const fnFr = (v.flavorName.fr || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
-    const fnLoc = (v.flavorName[locale] || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
-    if (sNorm && (sNorm === fnEn || sNorm === fnFr || sNorm === fnLoc)) return true;
-
-    // Common synonyms
-    if ((sNorm === 'vanilla' && fnFr === 'vanille') || (sNorm === 'vanille' && fnEn === 'vanilla')) return true;
-    if ((sNorm.includes('strawberry') && fnFr.includes('fraise')) || (sNorm.includes('fraise') && fnEn.includes('strawberry'))) return true;
-    if ((sNorm.includes('chocolate') && fnFr.includes('chocolat')) || (sNorm.includes('chocolat') && fnEn.includes('chocolate'))) return true;
-    if ((sNorm.includes('pineapple') && fnFr.includes('ananas')) || (sNorm.includes('ananas') && fnEn.includes('pineapple'))) return true;
-    if ((sNorm === 'fruitpunch' && fnFr === 'fruitspunch') || (sNorm === 'fruitspunch' && fnEn === 'fruitpunch')) return true;
-
-    return false;
-  }) || product.variants?.find(
-    v => (v.flavorName && (v.flavorName[locale] === selectedFlavor || v.flavorName.fr === selectedFlavor))
+  const weightGroups = React.useMemo(
+    () => getWeightFormatGroups(effectiveProduct.variants || []),
+    [effectiveProduct.variants]
   );
-  const currentGtin = getProductGtin(product, selectedVariant);
+
+  const selectedVariant = findExactVariant(effectiveProduct, {
+    variantId: selectedVariantId,
+    flavor: selectedFlavor,
+    locale,
+  }) || effectiveProduct.variants?.[0];
+
+  const activeWeightGroup = React.useMemo(() => {
+    if (weightGroups.length < 2) return null;
+    const activeFmtKey = normalizeTextKey(selectedVariant ? resolveVariantFormat(selectedVariant) : '');
+    return weightGroups.find(g => g.key === activeFmtKey) || weightGroups[0];
+  }, [weightGroups, selectedVariant]);
+
+  const activeFormatLabel = activeWeightGroup?.label || (selectedVariant ? resolveVariantFormat(selectedVariant) : '') || selectedVariant?.format || '';
+  const currentGtin = getProductGtin(effectiveProduct, selectedVariant);
   const activeImg = selectedImage || selectedVariant?.image || primaryImg;
   const [mainImgSrc, setMainImgSrc] = useState<string>(activeImg);
   useEffect(() => {
     setMainImgSrc(activeImg);
   }, [activeImg]);
-  const currentPrice = selectedVariant?.priceChf || product.priceChf;
+  const currentPrice = selectedVariant?.priceChf || effectiveProduct.priceChf;
 
   const originType = getProductOriginType(product);
   // First client render matches server HTML (CH) to guarantee zero hydration mismatch
@@ -382,103 +400,65 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
           />
 
 
-          {/* Flavor / Option Selector */}
-          {(product.variants.length > 1 || (product.variants.length === 1 && product.variants[0]?.flavorName?.fr !== 'Standard')) && (
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <label className="block text-xs font-bold uppercase tracking-wider text-white/80 font-heading">
-                  {locale === 'de' ? 'Option / Geschmack :' : locale === 'it' ? 'Opzione / Gusto :' : locale === 'en' ? 'Option / Flavor :' : 'Option / Parfum :'}
+          {/* Weight / Format Box (Separate Box ONLY when product has 2+ weights/formats, e.g. 3 KG / 4 KG) */}
+          {weightGroups.length >= 2 && (
+            <div className="p-3.5 sm:p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <label className="block text-xs font-bold uppercase tracking-wider text-white/90 font-heading">
+                  {locale === 'de' ? 'Gewicht / Format :' : locale === 'it' ? 'Peso / Formato :' : locale === 'en' ? 'Weight / Size :' : 'Poids / Format :'}
                 </label>
-                {(selectedVariant?.format || (selectedFlavor.includes('4KG') ? '4 KG' : (selectedFlavor.includes('3KG') ? '3 KG' : null))) && (
-                  <span className="text-xs font-bold text-white/90 bg-white/10 px-2.5 py-1 rounded-lg border border-white/10 flex items-center gap-1.5">
-                    <span className="text-white/50 font-normal">Format :</span>
-                    <span className="text-[#95d600] font-black">
-                      {selectedVariant?.format || (selectedFlavor.includes('4KG') ? '4 KG' : '3 KG')}
-                    </span>
+                {activeFormatLabel && (
+                  <span className="text-[11px] font-black text-[#95d600] bg-[#95d600]/10 px-2.5 py-0.5 rounded-lg border border-[#95d600]/30">
+                    {activeFormatLabel}
                   </span>
                 )}
               </div>
-              <div className="flex flex-wrap gap-2">
-                {product.variants.map((v, i) => {
-                  const flv = v.flavorName?.fr || 'Standard';
-                  const isSelected = selectedFlavor === flv || (selectedVariant && selectedVariant.id === v.id);
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {weightGroups.map((group) => {
+                  const isGroupSelected = activeWeightGroup?.key === group.key;
                   const isSwissDest = effectiveCountry === 'CH' || effectiveCountry === 'LI';
-                  const vStock = (v.id ? getProductStock(product, v.id) : null)
-                    || (v.sku ? getProductStock(product, v.sku) : null)
-                    || getProductStock(product, flv);
-
-                  const vGen = (vStock && typeof vStock.geneva === 'number')
-                    ? vStock.geneva
-                    : (typeof v.stockGeneva === 'number' ? v.stockGeneva : 0);
-                  const vPt = (vStock && typeof vStock.portugal === 'number')
-                    ? vStock.portugal
-                    : (typeof v.stockPortugal === 'number' ? v.stockPortugal : 0);
-
-                  const isAvailableInSwiss = vGen > 0;
-                  const isAvailableInPt = vPt > 0 && product.shippingOrigin !== 'switzerland' && product.locationType !== 'GENEVA_ONLY';
-
-                  const isOutOfStock = isSwissDest
-                    ? (!isAvailableInSwiss && !isAvailableInPt)
-                    : !isAvailableInPt;
-
-                  const rawFlv = v.flavorName?.[locale] || v.flavorName?.fr || 'Standard';
-                  let displayLabel = rawFlv;
-                  const isMassGainer = product.id === 'prod-11269' || product.slug?.fr === 'big-lean-mass-gainer' || product.slug?.en === 'big-lean-mass-gainer' || (v.format && v.priceChf && product.variants?.some((other: any) => other.priceChf !== v.priceChf));
-                  if (isMassGainer) {
-                    const cleanFlavor = rawFlv.replace(/\s*\(\d+\s*KG\)/i, '').trim().toUpperCase();
-                    const fmt = v.format || (rawFlv.includes('4KG') ? '4 KG' : (rawFlv.includes('3KG') ? '3 KG' : ''));
-                    const pr = v.priceChf ? `CHF ${v.priceChf}` : '';
-                    if (fmt && pr) {
-                      displayLabel = `${cleanFlavor} — ${fmt} — ${pr}`;
-                    } else if (fmt) {
-                      displayLabel = `${cleanFlavor} — ${fmt}`;
-                    } else {
-                      displayLabel = cleanFlavor;
-                    }
-                  }
+                  const groupHasStock = group.variants.some((v) => {
+                    const vStock = (v.id ? getProductStock(effectiveProduct, v.id) : null)
+                      || (v.sku ? getProductStock(effectiveProduct, v.sku) : null);
+                    const gQty = vStock ? vStock.geneva : (v.stockGeneva ?? 0);
+                    const pQty = vStock ? vStock.portugal : (v.stockPortugal ?? 0);
+                    return isSwissDest ? (gQty > 0 || pQty > 0) : pQty > 0;
+                  });
+                  const hasMultipleGroupPrices = group.maxPriceChf > group.minPriceChf;
 
                   return (
-                    <button 
-                      key={i}
-                      type="button" 
+                    <button
+                      key={group.key}
+                      type="button"
                       onClick={() => {
-                        setSelectedFlavor(flv);
-                        if (v.image) {
-                          setSelectedImage(v.image);
+                        const currentFlavorClean = normalizeTextKey(stripWeightFromFlavorLabel(selectedFlavor));
+                        const sameFlavorInGroup = group.variants.find(
+                          (v) => normalizeTextKey(stripWeightFromFlavorLabel(v.flavorName?.fr || '')) === currentFlavorClean
+                        );
+                        const inStockInGroup = group.variants.find((v) =>
+                          isSwissDest ? ((v.stockGeneva ?? 0) > 0 || (v.stockPortugal ?? 0) > 0) : (v.stockPortugal ?? 0) > 0
+                        );
+                        const nextVar = sameFlavorInGroup || inStockInGroup || group.variants[0];
+                        if (nextVar) {
+                          setSelectedVariantId(nextVar.id);
+                          setSelectedFlavor(nextVar.flavorName?.fr || 'Standard');
+                          if (nextVar.image) setSelectedImage(nextVar.image);
                         }
                       }}
-                      className={`min-h-[44px] px-3.5 py-2 text-xs font-bold rounded-xl border transition-all flex items-center justify-between gap-2.5 ${
-                        isSelected 
-                          ? 'border-[#95d600] bg-[#95d600]/20 text-white ring-1 ring-[#95d600]' 
+                      className={`min-h-[48px] px-3 py-2 rounded-xl border text-left transition-all flex flex-col justify-center ${
+                        isGroupSelected
+                          ? 'border-[#95d600] bg-[#95d600]/20 text-white ring-1 ring-[#95d600]'
                           : 'border-white/15 bg-white/5 text-white/80 hover:border-white'
                       }`}
                     >
-                      <span className="font-heading">{displayLabel}</span>
-                      {isSwissDest ? (
-                        isAvailableInSwiss ? (
-                          <span className="text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20 whitespace-nowrap">
-                            🇨🇭 Suisse
-                          </span>
-                        ) : isAvailableInPt ? (
-                          <span className="text-[10px] font-semibold text-blue-300 bg-blue-500/10 px-1.5 py-0.5 rounded border border-blue-500/20 whitespace-nowrap">
-                            🇵🇹 Hub Europe
-                          </span>
-                        ) : (
-                          <span className="text-[10px] text-red-400 font-normal whitespace-nowrap">
-                            {locale === 'de' ? '(Ausverkauft)' : locale === 'it' ? '(Esaurito)' : locale === 'en' ? '(Out of stock)' : '(Épuisé)'}
-                          </span>
-                        )
-                      ) : (
-                        isAvailableInPt ? (
-                          <span className="text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20 whitespace-nowrap">
-                            🇵🇹 En stock
-                          </span>
-                        ) : (
-                          <span className="text-[10px] text-red-400 font-normal whitespace-nowrap">
-                            {locale === 'de' ? '(Ausverkauft)' : locale === 'it' ? '(Esaurito)' : locale === 'en' ? '(Out of stock)' : '(Épuisé)'}
-                          </span>
-                        )
-                      )}
+                      <div className="flex items-center justify-between gap-1.5">
+                        <span className="font-black text-xs sm:text-sm font-heading uppercase">{group.label}</span>
+                        <span className={`w-2 h-2 rounded-full shrink-0 ${groupHasStock ? 'bg-emerald-400' : 'bg-red-400'}`} />
+                      </div>
+                      <span className="text-[11px] font-bold text-[#95d600] mt-0.5">
+                        {hasMultipleGroupPrices ? (locale === 'en' ? 'From ' : 'Dès ') : ''}
+                        {formatPrice(group.minPriceChf)}
+                      </span>
                     </button>
                   );
                 })}
@@ -486,17 +466,128 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
             </div>
           )}
 
+          {/* Flavor / Option Selector Box */}
+          {(() => {
+            const visibleVariants = activeWeightGroup ? activeWeightGroup.variants : (effectiveProduct.variants || []);
+            const showFlavorBox = visibleVariants.length > 1 || (visibleVariants.length === 1 && visibleVariants[0]?.flavorName?.fr !== 'Standard');
+            if (!showFlavorBox) return null;
+
+            return (
+              <div className={weightGroups.length >= 2 ? 'p-3.5 sm:p-4 rounded-2xl bg-white/[0.03] border border-white/10' : ''}>
+                <div className="flex items-center justify-between mb-2">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-white/80 font-heading">
+                    {weightGroups.length >= 2
+                      ? (locale === 'de' ? 'Geschmack :' : locale === 'it' ? 'Gusto :' : locale === 'en' ? 'Flavor :' : 'Saveur / Parfum :')
+                      : (locale === 'de' ? 'Option / Geschmack :' : locale === 'it' ? 'Opzione / Gusto :' : locale === 'en' ? 'Option / Flavor :' : 'Option / Parfum :')}
+                  </label>
+                  {weightGroups.length < 2 && (selectedVariant?.format || activeFormatLabel) && (
+                    <span className="text-xs font-bold text-white/90 bg-white/10 px-2.5 py-1 rounded-lg border border-white/10 flex items-center gap-1.5">
+                      <span className="text-white/50 font-normal">Format :</span>
+                      <span className="text-[#95d600] font-black">
+                        {activeFormatLabel || selectedVariant?.format}
+                      </span>
+                    </span>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {visibleVariants.map((v, i) => {
+                    const flv = v.flavorName?.fr || 'Standard';
+                    const isSelected = (selectedVariant?.id && v.id)
+                      ? selectedVariant.id === v.id
+                      : (selectedFlavor === flv);
+                    const isSwissDest = effectiveCountry === 'CH' || effectiveCountry === 'LI';
+                    const vStock = (v.id ? getProductStock(effectiveProduct, v.id) : null)
+                      || (v.sku ? getProductStock(effectiveProduct, v.sku) : null)
+                      || getProductStock(effectiveProduct, flv);
+
+                    const vGen = (vStock && typeof vStock.geneva === 'number')
+                      ? vStock.geneva
+                      : (typeof v.stockGeneva === 'number' ? v.stockGeneva : 0);
+                    const vPt = (vStock && typeof vStock.portugal === 'number')
+                      ? vStock.portugal
+                      : (typeof v.stockPortugal === 'number' ? v.stockPortugal : 0);
+
+                    const isAvailableInSwiss = vGen > 0;
+                    const isAvailableInPt = vPt > 0 && effectiveProduct.shippingOrigin !== 'switzerland' && effectiveProduct.locationType !== 'GENEVA_ONLY';
+
+                    const rawFlv = v.flavorName?.[locale] || v.flavorName?.fr || 'Standard';
+                    const displayLabel = weightGroups.length >= 2
+                      ? stripWeightFromFlavorLabel(rawFlv)
+                      : rawFlv;
+                    const showVariantPricePill = weightGroups.length >= 2 && activeWeightGroup && activeWeightGroup.maxPriceChf > activeWeightGroup.minPriceChf;
+
+                    return (
+                      <button
+                        key={v.id || i}
+                        type="button"
+                        onClick={() => {
+                          setSelectedVariantId(v.id);
+                          setSelectedFlavor(flv);
+                          if (v.image) {
+                            setSelectedImage(v.image);
+                          }
+                        }}
+                        className={`min-h-[44px] px-3.5 py-2 text-xs font-bold rounded-xl border transition-all flex items-center justify-between gap-2.5 ${
+                          isSelected
+                            ? 'border-[#95d600] bg-[#95d600]/20 text-white ring-1 ring-[#95d600]'
+                            : 'border-white/15 bg-white/5 text-white/80 hover:border-white'
+                        }`}
+                      >
+                        <span className="font-heading">
+                          {displayLabel}
+                          {showVariantPricePill && v.priceChf ? ` · ${formatPrice(v.priceChf)}` : ''}
+                        </span>
+                        {isSwissDest ? (
+                          isAvailableInSwiss ? (
+                            <span className="text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20 whitespace-nowrap">
+                              🇨🇭 Suisse
+                            </span>
+                          ) : isAvailableInPt ? (
+                            <span className="text-[10px] font-semibold text-blue-300 bg-blue-500/10 px-1.5 py-0.5 rounded border border-blue-500/20 whitespace-nowrap">
+                              🇵🇹 Hub Europe
+                            </span>
+                          ) : (
+                            <span className="text-[10px] text-red-400 font-normal whitespace-nowrap">
+                              {locale === 'de' ? '(Ausverkauft)' : locale === 'it' ? '(Esaurito)' : locale === 'en' ? '(Out of stock)' : '(Épuisé)'}
+                            </span>
+                          )
+                        ) : (
+                          isAvailableInPt ? (
+                            <span className="text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20 whitespace-nowrap">
+                              🇵🇹 En stock
+                            </span>
+                          ) : (
+                            <span className="text-[10px] text-red-400 font-normal whitespace-nowrap">
+                              {locale === 'de' ? '(Ausverkauft)' : locale === 'it' ? '(Esaurito)' : locale === 'en' ? '(Out of stock)' : '(Épuisé)'}
+                            </span>
+                          )
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })()}
+
           {/* DYNAMIC TIERED PRICING (Get more, pay less) + Add to Cart */}
-          <DynamicPricingBox product={product} selectedFlavor={selectedFlavor} />
+          <DynamicPricingBox
+            product={effectiveProduct}
+            selectedFlavor={selectedFlavor}
+            selectedVariantId={selectedVariant?.id}
+            selectedFormat={activeFormatLabel || selectedVariant?.format}
+          />
 
           {/* TWINT Direct Button (Only if deliverable) */}
           {isDeliverable && (
             <Link 
               href="/commande/"
-              onClick={() => addToCart(product, {
+              onClick={() => addToCart(effectiveProduct, {
                 quantity: 1,
+                variantId: selectedVariant?.id,
+                sku: selectedVariant?.sku,
                 flavor: selectedFlavor,
-                size: selectedVariant?.format || (selectedFlavor.includes('4KG') ? '4 KG' : '3 KG'),
+                size: activeFormatLabel || selectedVariant?.format,
                 price: currentPrice,
                 image: activeImg
               })}
@@ -830,10 +921,12 @@ export default function ProductDetailClient({ product, relatedProducts }: Props)
           ) : (
             <button 
               type="button"
-              onClick={() => addToCart(product, {
+              onClick={() => addToCart(effectiveProduct, {
                 quantity,
+                variantId: selectedVariant?.id,
+                sku: selectedVariant?.sku,
                 flavor: selectedFlavor,
-                size: selectedVariant?.format || (selectedFlavor.includes('4KG') ? '4 KG' : '3 KG'),
+                size: activeFormatLabel || selectedVariant?.format,
                 price: currentPrice,
                 image: activeImg
               })}

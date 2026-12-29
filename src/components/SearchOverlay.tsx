@@ -13,7 +13,7 @@ import { trackSearch, trackMetaSearch } from '@/lib/analytics';
 
 export default function SearchOverlay() {
   const router = useRouter();
-  const { isSearchOpen, closeSearch, isProductVisible, locale, getCatalogOverride } = useStore();
+  const { isSearchOpen, closeSearch, isProductVisible, locale, getCatalogOverride, extraCatalogProducts } = useStore();
   const [query, setQuery] = useState('');
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -67,7 +67,10 @@ export default function SearchOverlay() {
   // Must run unconditionally on every render to respect React Rules of Hooks
   const visibleProducts = useMemo(() => {
     if (!isSearchOpen) return [];
-    return PRODUCTS.filter(p => isProductVisible(p)).map(p => {
+    const seen = new Set(PRODUCTS.map(p => (p.slug?.fr || p.id || '').toLowerCase().trim()));
+    const extras = (extraCatalogProducts || []).filter(ep => !seen.has((ep.slug?.fr || ep.id || '').toLowerCase().trim()));
+    const allProducts = [...extras, ...PRODUCTS];
+    return allProducts.filter(p => isProductVisible(p)).map(p => {
       const ovr = getCatalogOverride ? getCatalogOverride(p) : null;
       if (!ovr) return p;
       const validOverrideImages = Array.isArray(ovr.images) && ovr.images.length > 0 && !ovr.images[0]?.src?.includes('nutrifitness.ch/wp-content') ? ovr.images : null;
@@ -80,7 +83,7 @@ export default function SearchOverlay() {
         name: ovr.name ? (typeof p.name === 'object' ? { ...p.name, fr: ovr.name } : ovr.name) : p.name
       };
     });
-  }, [isSearchOpen, isProductVisible, getCatalogOverride]);
+  }, [isSearchOpen, isProductVisible, getCatalogOverride, extraCatalogProducts]);
 
   const matchedProducts = useMemo(() => {
     if (!isSearchOpen) return [];

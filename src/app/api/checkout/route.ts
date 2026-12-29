@@ -64,14 +64,24 @@ export async function POST(req: Request) {
       if (/^[a-z0-9-]+$/i.test(slug)) filters.push('slug.eq.' + slug);
       if (!filters.length) return NextResponse.json({ error: 'Unknown product' }, { status: 400 });
       const { data: product, error } = await supabase.from('products')
-        .select('id, name, slug, sku, base_price, main_location, stock_geneva, stock_portugal, status, deleted_at, product_variants(id, sku, attribute_value, price, stock_geneva, stock_portugal)')
+        .select('id, name, slug, sku, base_price, main_location, stock_geneva, stock_portugal, status, deleted_at, product_variants(id, sku, attribute_value, format, price, stock_geneva, stock_portugal)')
         .or(filters.join(',')).maybeSingle();
       if (error || !product || product.status !== 'published' || product.deleted_at) {
         return NextResponse.json({ error: 'Produit indisponible. Actualisez votre panier.' }, { status: 409 });
       }
       const variants = product.product_variants || [];
-      const matches = variants.filter((v: any) => (item.sku && v.sku === item.sku) || (flavor && norm(v.attribute_value) === flavor));
-      const variant = matches.length === 1 ? matches[0] : variants.length === 1 && !flavor ? variants[0] : undefined;
+      const itemSizeNorm = norm(item.size);
+      const exactVariantById = item.variantId ? variants.find((v: any) => v.id === item.variantId) : undefined;
+      const exactVariantBySku = !exactVariantById && item.sku ? variants.find((v: any) => v.sku === item.sku) : undefined;
+      const exactVariantByFlavorAndFormat = !exactVariantById && !exactVariantBySku && flavor && itemSizeNorm
+        ? variants.find((v: any) => norm(v.attribute_value) === flavor && norm(v.format) === itemSizeNorm)
+        : undefined;
+      const flavorMatches = variants.filter((v: any) => flavor && norm(v.attribute_value) === flavor);
+      const variant =
+        exactVariantById ||
+        exactVariantBySku ||
+        exactVariantByFlavorAndFormat ||
+        (flavorMatches.length === 1 ? flavorMatches[0] : variants.length === 1 && !flavor ? variants[0] : undefined);
       if (variants.length && !variant) return NextResponse.json({ error: 'Variante indisponible. Actualisez votre panier.' }, { status: 409 });
       const key = product.id + ':' + (variant?.id || 'base');
       const totalQty = (quantities.get(key) || 0) + qty;

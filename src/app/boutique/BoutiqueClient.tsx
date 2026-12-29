@@ -14,7 +14,7 @@ import { getCanonicalCategorySlug } from '@/lib/categories';
 
 function ShopContent() {
   const searchParams = useSearchParams();
-  const { countryCode, isProductVisible, currency, getProductPricing, locale, getCatalogOverride } = useStore();
+  const { countryCode, isProductVisible, currency, getProductPricing, locale, getCatalogOverride, extraCatalogProducts } = useStore();
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedBrand, setSelectedBrand] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -51,12 +51,18 @@ function ShopContent() {
     }
   }, [searchParams]);
 
+  const mergedCatalog = useMemo(() => {
+    const seen = new Set(PRODUCTS.map(p => (p.slug?.fr || p.id || '').toLowerCase().trim()));
+    const extras = (extraCatalogProducts || []).filter(ep => !seen.has((ep.slug?.fr || ep.id || '').toLowerCase().trim()));
+    return [...extras, ...PRODUCTS];
+  }, [extraCatalogProducts]);
+
   const brands = useMemo(() => {
-    return Array.from(new Set(PRODUCTS.filter(p => isProductVisible(p)).map(p => p.brand))).sort();
-  }, [isProductVisible]);
+    return Array.from(new Set(mergedCatalog.filter(p => isProductVisible(p)).map(p => p.brand))).sort();
+  }, [mergedCatalog, isProductVisible]);
 
   const filteredProducts = useMemo(() => {
-    let baseList = PRODUCTS.filter(p => {
+    let baseList = mergedCatalog.filter(p => {
       // Exclude deleted or draft products
       if (!isProductVisible(p)) return false;
       // Ebook has its own dedicated landing page at /guide-des-complements-alimentaires/

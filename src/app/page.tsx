@@ -12,8 +12,7 @@ import SocialGrid from '@/components/SocialGrid';
 import Newsletter from '@/components/Newsletter';
 import StoreMap from '@/components/StoreMap';
 import HomeFAQ from '@/components/HomeFAQ';
-import { PRODUCTS } from '@/lib/catalog';
-import { getHiddenProductSlugs } from '@/lib/hiddenProducts';
+import { getMergedCatalogProducts } from '@/lib/dynamicCatalog';
 import { getActiveHeroBanners } from '@/lib/banners';
 import { getTopSellingProductIds } from '@/lib/topSellers';
 import { 
@@ -35,18 +34,12 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const [hiddenSlugs, heroBanners, topSellerIds] = await Promise.all([
-    getHiddenProductSlugs(),
+  const [mergedProducts, heroBanners, topSellerIds] = await Promise.all([
+    getMergedCatalogProducts(),
     getActiveHeroBanners(),
     getTopSellingProductIds(16)
   ]);
-  const physicalProducts = PRODUCTS.filter(p => {
-    const slug = (p.slug?.fr || '').toLowerCase().trim();
-    const id = (p.id || '').toLowerCase().trim();
-    const cleanId = id.replace(/^prod-/, '');
-    if (hiddenSlugs.has(slug) || hiddenSlugs.has(id) || hiddenSlugs.has(cleanId) || hiddenSlugs.has(`prod-${cleanId}`)) return false;
-    return p.categorySlug !== 'guides-ebooks' && p.id !== 'prod-25430';
-  });
+  const physicalProducts = mergedProducts.filter(p => p.categorySlug !== 'guides-ebooks' && p.id !== 'prod-25430');
 
   return (
     <>

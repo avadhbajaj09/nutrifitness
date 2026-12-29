@@ -10,8 +10,7 @@ import {
   type CategoryData 
 } from '@/lib/categories';
 import { breadcrumbs } from '@/lib/schema';
-import { PRODUCTS } from '@/lib/catalog';
-import { getHiddenProductSlugs } from '@/lib/hiddenProducts';
+import { getMergedCatalogProducts } from '@/lib/dynamicCatalog';
 import CategoryProductsClient from './CategoryProductsClient';
 import BlogFaqAccordion from '@/components/BlogFaqAccordion';
 import { 
@@ -84,22 +83,17 @@ export default async function CategoryDetailPage({ params }: CategoryPageProps) 
     notFound();
   }
 
-  const hiddenSlugs = await getHiddenProductSlugs();
+  const allProducts = await getMergedCatalogProducts();
 
   // Filter products belonging to this category
-  const categoryProducts = PRODUCTS.filter((p) => {
-    const slug = (p.slug?.fr || '').toLowerCase().trim();
-    const id = (p.id || '').toLowerCase().trim();
-    const cleanId = id.replace(/^prod-/, '');
-    if (hiddenSlugs.has(slug) || hiddenSlugs.has(id) || hiddenSlugs.has(cleanId) || hiddenSlugs.has(`prod-${cleanId}`)) {
-      return false;
-    }
+  const categoryProducts = allProducts.filter((p) => {
     // Ebook has its own dedicated flow, only include in guides-ebooks
     if (category.slug !== 'guides-ebooks' && (p.categorySlug === 'guides-ebooks' || p.id === 'prod-25430')) {
       return false;
     }
     const mapped = getCanonicalCategorySlug(p.categorySlug, p.name?.fr);
-    return mapped === category.slug;
+    if (mapped === category.slug) return true;
+    return Array.isArray(p.categorySlugs) && p.categorySlugs.some(cs => getCanonicalCategorySlug(cs, p.name?.fr) === category.slug);
   });
 
   // Schema.org CollectionPage + ItemList

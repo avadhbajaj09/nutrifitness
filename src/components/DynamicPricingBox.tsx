@@ -5,16 +5,21 @@ import { useStore } from '@/context/StoreContext';
 import { ProductItem, getLocalized } from '@/lib/types';
 import { Check, Sparkles, ShoppingBag, AlertCircle } from 'lucide-react';
 import { isProductDeliverableToCountry } from '@/lib/delivery/defaults';
+import { findExactVariant, resolveVariantFormat } from '@/lib/variantUtils';
 
 interface DynamicPricingBoxProps {
   product: ProductItem;
   selectedFlavor?: string;
+  selectedVariantId?: string;
+  selectedFormat?: string;
   onAddToCartSuccess?: () => void;
 }
 
 export default function DynamicPricingBox({
   product,
   selectedFlavor = 'Standard',
+  selectedVariantId,
+  selectedFormat,
   onAddToCartSuccess,
 }: DynamicPricingBoxProps) {
   const { getProductPricing, addToCart, locale, countryCode, t, getProductStock } = useStore();
@@ -36,22 +41,11 @@ export default function DynamicPricingBox({
     product.stockPortugal
   );
 
-  const selectedVariant = product.variants?.find(v => {
-    if (!v.flavorName) return false;
-    const sNorm = (selectedFlavor || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
-    const fnEn = (v.flavorName.en || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
-    const fnFr = (v.flavorName.fr || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
-    const fnLoc = (v.flavorName[locale] || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
-    if (sNorm && (sNorm === fnEn || sNorm === fnFr || sNorm === fnLoc)) return true;
-
-    // Common synonyms
-    if ((sNorm === 'vanilla' && fnFr === 'vanille') || (sNorm === 'vanille' && fnEn === 'vanilla')) return true;
-    if ((sNorm.includes('strawberry') && fnFr.includes('fraise')) || (sNorm.includes('fraise') && fnEn.includes('strawberry'))) return true;
-    if ((sNorm.includes('chocolate') && fnFr.includes('chocolat')) || (sNorm.includes('chocolat') && fnEn.includes('chocolate'))) return true;
-    if ((sNorm.includes('pineapple') && fnFr.includes('ananas')) || (sNorm.includes('ananas') && fnEn.includes('pineapple'))) return true;
-    if ((sNorm === 'fruitpunch' && fnFr === 'fruitspunch') || (sNorm === 'fruitspunch' && fnEn === 'fruitpunch')) return true;
-
-    return false;
+  const selectedVariant = findExactVariant(product, {
+    variantId: selectedVariantId,
+    flavor: selectedFlavor,
+    format: selectedFormat,
+    locale,
   }) || product.variants?.find(
     v => (v.flavorName && (v.flavorName[locale] === selectedFlavor || v.flavorName.fr === selectedFlavor))
   );
@@ -154,8 +148,10 @@ export default function DynamicPricingBox({
     }
     addToCart(product, {
       quantity: Math.max(1, Math.min(quantity || 1, maxAvailableStock)),
+      variantId: selectedVariant?.id,
+      sku: selectedVariant?.sku,
       flavor: selectedFlavor,
-      size: selectedVariant?.format || (selectedFlavor.includes('4KG') ? '4 KG' : (selectedFlavor.includes('3KG') ? '3 KG' : undefined)),
+      size: selectedFormat || (selectedVariant ? resolveVariantFormat(selectedVariant) : '') || selectedVariant?.format,
       price: activeUnitPrice,
       image: selectedVariant?.image,
       stockGeneva: vGen,

@@ -22252,6 +22252,137 @@ export const PRODUCTS: ProductItem[] = [
     "inventoryQuantity": 400,
     "inStock": true,
     "status": "published"
+  },
+  {
+    "id": "prod-custom-769919",
+    "gtin13": "634240278891",
+    "slug": {
+      "fr": "ignite-210g-poudre",
+      "de": "ignite-210g-poudre",
+      "it": "ignite-210g-poudre",
+      "en": "ignite-210g-poudre"
+    },
+    "name": {
+      "fr": "IGNITE 210G POUDRE",
+      "de": "IGNITE 210G POUDRE",
+      "it": "IGNITE 210G POUDRE",
+      "en": "IGNITE 210G POUDRE"
+    },
+    "brand": "NutriFitness",
+    "categorySlug": "perte-de-poids",
+    "categorySlugs": [
+      "perte-de-poids",
+      "complements-perte-de-poids-metabolisme",
+      "avant-sport"
+    ],
+    "taxCategory": "food_reduced",
+    "priceChf": 35,
+    "priceEur": 33.25,
+    "priceEurSwiss": 35,
+    "priceEurEurope": 33.25,
+    "images": [
+      {
+        "src": "/api/media/1797692968685-ignite-210g-.png",
+        "alt": {
+          "fr": "IGNITE 210G POUDRE",
+          "de": "IGNITE 210G POUDRE",
+          "it": "IGNITE 210G POUDRE",
+          "en": "IGNITE 210G POUDRE"
+        },
+        "width": 800,
+        "height": 800
+      },
+      {
+        "src": "/api/media/1797692974555-ignite-210g-nutrition.png",
+        "alt": {
+          "fr": "IGNITE 210G POUDRE - Valeurs nutritionnelles",
+          "de": "IGNITE 210G POUDRE - Nährwerte",
+          "it": "IGNITE 210G POUDRE - Valori nutrizionali",
+          "en": "IGNITE 210G POUDRE - Nutrition facts"
+        },
+        "width": 800,
+        "height": 800
+      }
+    ],
+    "shortDescription": {
+      "fr": "Marvelous Nutrition Ignite – CLA, L-carnitine et vitamine B6 – 210 g (30 portions).",
+      "de": "Marvelous Nutrition Ignite – CLA, L-Carnitin und Vitamin B6 – 210 g.",
+      "it": "Marvelous Nutrition Ignite – CLA, L-carnitina e vitamina B6 – 210 g.",
+      "en": "Marvelous Nutrition Ignite – CLA, L-Carnitine & Vitamin B6 – 210 g."
+    },
+    "directAnswerAeo": {
+      "fr": "IGNITE 210G POUDRE est un brûleur de graisse pré-entraînement combinant CLA, L-Carnitine et vitamine B6 (30 portions de 7 g), en stock à Genève (Suisse) et Europe.",
+      "de": "IGNITE 210G POUDRE kombiniert CLA, L-Carnitin und Vitamin B6 (30 Portionen à 7 g) ab Lager Genf.",
+      "it": "IGNITE 210G POUDRE combina CLA, L-carnitina e vitamina B6 (30 porzioni da 7 g), disponibile in Svizzera ed Europa.",
+      "en": "IGNITE 210G POUDRE combines CLA, L-Carnitine and Vitamin B6 (30 servings of 7 g), stocked in Geneva (Switzerland) and Europe."
+    },
+    "longDescription": {
+      "fr": "<h2>Ignite de Marvelous Nutrition : CLA, L-carnitine et vitamine B6</h2>\n<p>Ignite est un complément alimentaire en poudre à mélanger à l’eau avant l’entraînement. Sa formule associe du CLA (acide linoléique conjugué), de la L-carnitine et de la vitamine B6. Le pot contient 210 g, soit 30 portions de 7 g.</p>\n<h3>Comment préparer Ignite ?</h3>\n<p>Mélangez 7 g de poudre dans 250 à 300 ml d’eau et prenez la préparation 30 minutes avant l’entraînement.</p>",
+      "de": "<h2>Ignite – CLA, L-Carnitin & Vitamin B6 (210 g)</h2><p>30 Portionen à 7 g vor dem Training in 250–300 ml Wasser mischen.</p>",
+      "it": "<h2>Ignite – CLA, L-carnitina e vitamina B6 (210 g)</h2><p>30 porzioni da 7 g da sciogliere in 250–300 ml d'acqua 30 minuti prima dell'allenamento.</p>",
+      "en": "<h2>Ignite – CLA, L-Carnitine & Vitamin B6 (210 g)</h2><p>Pre-workout fat metabolism powder combining CLA, L-Carnitine and Vitamin B6. 30 servings of 7 g per 210 g tub.</p>"
+    },
+    "usageInstructions": {
+      "fr": "Mélanger 7 g de poudre dans 250 à 300 ml d'eau fraîche 30 minutes avant l'entraînement.",
+      "de": "7 g Pulver in 250–300 ml Wasser 30 Minuten vor dem Training mischen.",
+      "it": "Miscelare 7 g di polvere in 250–300 ml di acqua 30 minuti prima dell'allenamento.",
+      "en": "Mix 7 g powder in 250–300 ml cold water 30 minutes before training."
+    },
+    "ingredients": {
+      "fr": "CLA (acide linoléique conjugué), L-carnitine, vitamine B6.",
+      "de": "CLA (konjugierte Linolsäure), L-Carnitin, Vitamin B6.",
+      "it": "CLA (acido linoleico coniugato), L-carnitina, vitamina B6.",
+      "en": "CLA (conjugated linoleic acid), L-Carnitine, Vitamin B6."
+    },
+    "allergens": {
+      "fr": "Contient du lait (caséinate de sodium) et du soja (tocophérols).",
+      "de": "Enthält Milch und Soja.",
+      "it": "Contiene latte e soia.",
+      "en": "Contains milk and soy."
+    },
+    "nutrition": {
+      "servingSize": "7 g",
+      "servingsPerContainer": 30,
+      "energyKj": 110,
+      "energyKcal": 26,
+      "fatG": 1,
+      "saturatedFatG": 0.3,
+      "carbsG": 1,
+      "sugarsG": 0.2,
+      "proteinG": 0,
+      "saltG": 0.05
+    },
+    "variants": [
+      {
+        "id": "e3e93f40-ada9-4607-b409-8736a444d995",
+        "sku": "NF-custom-769919-1",
+        "gtin13": "634240278891",
+        "flavorName": {
+          "fr": "ORANGE & MANGUE",
+          "de": "ORANGE & MANGO",
+          "it": "ARANCIA & MANGO",
+          "en": "ORANGE & MANGO"
+        },
+        "format": "210 g",
+        "priceChf": 35,
+        "priceEur": 33.25,
+        "priceEurEurope": 33.25,
+        "inventoryQuantity": 67,
+        "inStock": true,
+        "stockGeneva": 17,
+        "stockPortugal": 50,
+        "image": "/api/media/1797692968685-ignite-210g-.png"
+      }
+    ],
+    "isSwissOrigin": true,
+    "shippingOrigin": "common",
+    "locationType": "COMMON",
+    "mainLocation": "COMMON",
+    "stockGeneva": 17,
+    "stockPortugal": 50,
+    "inventoryQuantity": 67,
+    "inStock": true,
+    "status": "published"
   }
 ];
 

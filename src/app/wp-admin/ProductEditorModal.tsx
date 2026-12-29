@@ -1592,15 +1592,21 @@ export default function ProductEditorModal({
                 </button>
               </div>
 
+              <div className="p-3 bg-blue-50/70 border border-blue-200 rounded-xl text-[11px] text-blue-900">
+                <strong>Multi-Poids &amp; Prix Différents (ex: 3 KG vs 4 KG) :</strong> Indiquez le poids exact dans <em>Poids / Format</em> (ex: <code>3 KG</code>, <code>4 KG</code>) et le <em>Prix (CHF)</em> de chaque option. Lorsque le produit possède 2 poids différents ou plus, le site affiche automatiquement deux boîtes séparées (<strong>Poids</strong> puis <strong>Saveur</strong>).
+              </div>
+
               <div className="space-y-3">
                 {variants.map((v, idx) => (
                   <div 
                     key={v.id || idx}
                     className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-3"
                   >
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-black text-slate-900 font-heading">
                         Option #{idx + 1} : {v.flavorName.fr || 'Standard'}
+                        {v.format ? <span className="ml-2 px-2 py-0.5 text-[10px] rounded bg-slate-200 text-slate-700">{v.format}</span> : null}
+                        <span className="ml-2 px-2 py-0.5 text-[10px] rounded bg-emerald-100 text-emerald-800">CHF {(Number(v.priceChf) || Number(priceChf) || 0).toFixed(2)}</span>
                       </span>
                       <button
                         type="button"
@@ -1612,7 +1618,7 @@ export default function ProductEditorModal({
                       </button>
                     </div>
 
-                    <div className={`grid grid-cols-2 ${shippingOrigin === 'common' ? 'sm:grid-cols-5' : 'sm:grid-cols-4'} gap-3 text-xs`}>
+                    <div className={`grid grid-cols-2 ${shippingOrigin === 'common' ? 'sm:grid-cols-6' : 'sm:grid-cols-5'} gap-3 text-xs`}>
                       <div>
                         <label className="block text-[11px] font-bold text-slate-500 mb-1">Nom Saveur (FR)</label>
                         <input
@@ -1629,13 +1635,33 @@ export default function ProductEditorModal({
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-bold text-slate-500 mb-1">Format (Poids/Unité)</label>
+                        <label className="block text-[11px] font-bold text-slate-500 mb-1">Poids / Format</label>
                         <input
                           type="text"
                           value={v.format}
                           onChange={(e) => handleUpdateVariant(idx, { format: e.target.value })}
-                          placeholder="Ex: 1 kg, 300 g..."
-                          className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-900"
+                          placeholder="Ex: 3 KG, 4 KG, 300 g..."
+                          className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-900 font-semibold"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-bold text-amber-700 mb-1">Prix (CHF)</label>
+                        <input
+                          type="number"
+                          step="0.05"
+                          min="0"
+                          value={v.priceChf ?? priceChf ?? 0}
+                          onChange={(e) => {
+                            const val = Math.max(0, parseFloat(e.target.value) || 0);
+                            handleUpdateVariant(idx, {
+                              priceChf: val,
+                              priceEurSwiss: val,
+                              priceEurEurope: Math.round(val * 0.95 * 100) / 100,
+                              priceEur: Math.round(val * 0.95 * 100) / 100,
+                            });
+                          }}
+                          className="w-full px-2.5 py-1.5 bg-amber-50/50 border border-amber-300 rounded-lg text-slate-900 font-black"
                         />
                       </div>
 

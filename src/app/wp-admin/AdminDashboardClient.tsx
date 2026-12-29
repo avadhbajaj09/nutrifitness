@@ -500,7 +500,9 @@ export default function AdminDashboardClient() {
                         id: v.id,
                         sku: v.sku || fallbackSku,
                         flavorName: { fr: vFlav, de: vFlav, it: vFlav, en: vFlav },
-                        format: '1 unité',
+                        format: (typeof v.format === 'string' && v.format.trim())
+                          ? v.format.trim()
+                          : (existingVar?.format || (vFlav.includes('4KG') ? '4 KG' : vFlav.includes('3KG') ? '3 KG' : '1 unité')),
                         priceChf: Number(v.price) || Number(dbP.base_price) || existingP.priceChf,
                         inventoryQuantity: vGen + vPt,
                         stockGeneva: vGen,
@@ -537,18 +539,23 @@ export default function AdminDashboardClient() {
                     : [{ src: '/images/placeholder.webp', alt: { fr: dbP.name, de: dbP.name, it: dbP.name, en: dbP.name }, width: 800, height: 800 }];
 
                   const pVariants = (Array.isArray(dbP.variants) && dbP.variants.length > 0)
-                    ? dbP.variants.map((v: any, vIdx: number) => ({
-                        id: v.id,
-                        sku: v.sku || `NF-${cleanId}-${vIdx + 1}`,
-                        flavorName: { fr: v.attribute_value || 'Standard', de: v.attribute_value || 'Standard', it: v.attribute_value || 'Standard', en: v.attribute_value || 'Standard' },
-                        format: '1 unité',
-                        priceChf: Number(v.price) || Number(dbP.base_price) || 0,
-                        inventoryQuantity: (Number(v.stock_geneva) || 0) + (Number(v.stock_portugal) || 0),
-                        stockGeneva: Number(v.stock_geneva) || 0,
-                        stockPortugal: Number(v.stock_portugal) || 0,
-                        inStock: ((Number(v.stock_geneva) || 0) + (Number(v.stock_portugal) || 0)) > 0,
-                        image: v.image_url || pImages[0]?.src
-                      }))
+                    ? dbP.variants.map((v: any, vIdx: number) => {
+                        const flv = v.attribute_value || 'Standard';
+                        return {
+                          id: v.id,
+                          sku: v.sku || `NF-${cleanId}-${vIdx + 1}`,
+                          flavorName: { fr: flv, de: flv, it: flv, en: flv },
+                          format: (typeof v.format === 'string' && v.format.trim())
+                            ? v.format.trim()
+                            : (flv.includes('4KG') ? '4 KG' : flv.includes('3KG') ? '3 KG' : '1 unité'),
+                          priceChf: Number(v.price) || Number(dbP.base_price) || 0,
+                          inventoryQuantity: (Number(v.stock_geneva) || 0) + (Number(v.stock_portugal) || 0),
+                          stockGeneva: Number(v.stock_geneva) || 0,
+                          stockPortugal: Number(v.stock_portugal) || 0,
+                          inStock: ((Number(v.stock_geneva) || 0) + (Number(v.stock_portugal) || 0)) > 0,
+                          image: v.image_url || pImages[0]?.src
+                        };
+                      })
                     : [{
                         id: `var-${dbP.id}-1`,
                         sku: dbP.sku || `NF-${cleanId}-1`,
@@ -782,6 +789,8 @@ export default function AdminDashboardClient() {
         brand: savedProduct.brand,
         base_price: savedProduct.priceChf,
         compare_at_price: savedProduct.compareAtPriceChf || null,
+        category_slug: savedProduct.categorySlug || null,
+        category_slugs: savedProduct.categorySlugs || null,
         main_location: targetOrigin,
         status: savedProduct.status || 'published',
         images: (savedProduct.images || []).map(img => ({

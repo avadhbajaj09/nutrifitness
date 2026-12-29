@@ -27,7 +27,7 @@ export async function GET(request: Request) {
         base_price, compare_at_price, weight_kg, weight_grams, images,
         deleted_at, created_at, updated_at,
         product_variants (
-          id, woo_id, sku, attribute_name, attribute_value, price,
+          id, woo_id, sku, attribute_name, attribute_value, format, price,
           compare_at_price, image_url, stock_geneva, stock_portugal, weight_grams
         ),
         product_stock (
@@ -124,6 +124,7 @@ export async function GET(request: Request) {
           sku: v.sku || '',
           attribute_name: v.attribute_name,
           attribute_value: v.attribute_value,
+          format: v.format || null,
           price: Number(v.price) || 0,
           compare_at_price: v.compare_at_price ? Number(v.compare_at_price) : null,
           image_url: v.image_url,

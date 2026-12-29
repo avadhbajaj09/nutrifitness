@@ -4,8 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { ALL_BRANDS, getBrandBySlug } from '@/lib/brands';
-import { PRODUCTS } from '@/lib/catalog';
-import { getHiddenProductSlugs } from '@/lib/hiddenProducts';
+import { getMergedCatalogProducts } from '@/lib/dynamicCatalog';
 import { formatMetaTitle, formatMetaDescription } from '@/lib/seo';
 import BrandProductsClient from './BrandProductsClient';
 import {
@@ -83,12 +82,8 @@ export default async function BrandPage({ params }: BrandPageProps) {
     notFound();
   }
 
-  const hiddenSlugs = await getHiddenProductSlugs();
-  const brandProducts = PRODUCTS.filter((p) => {
-    const slug = (p.slug?.fr || '').toLowerCase().trim();
-    const id = (p.id || '').toLowerCase().trim();
-    const cleanId = id.replace(/^prod-/, '');
-    if (hiddenSlugs.has(slug) || hiddenSlugs.has(id) || hiddenSlugs.has(cleanId) || hiddenSlugs.has(`prod-${cleanId}`)) return false;
+  const allProducts = await getMergedCatalogProducts();
+  const brandProducts = allProducts.filter((p) => {
     if (brand.slug === 'nutrifitness') return p.brand === 'NutriFitness' || p.brand === 'Nutrifit';
     return p.brand === brand.name || p.brand.toLowerCase() === brand.name.toLowerCase();
   });

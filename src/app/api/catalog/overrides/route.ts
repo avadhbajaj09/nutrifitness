@@ -1,11 +1,15 @@
 import { NextResponse } from 'next/server';
 import { getAdminSupabase } from '@/lib/supabase';
+import { PRODUCTS } from '@/lib/catalog';
+import { mapDbProductToProductItem } from '@/lib/dynamicCatalog';
+import type { ProductItem } from '@/lib/types';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 let cachedOverrides: Record<string, any> | null = null;
+let cachedExtraProducts: ProductItem[] = [];
 let cachedAt = 0;
 const OVERRIDES_TTL_MS = 15_000;
 
@@ -15,7 +19,8 @@ export async function GET() {
     if (cachedOverrides && now - cachedAt < OVERRIDES_TTL_MS) {
       return NextResponse.json({
         success: true,
-        overrides: cachedOverrides
+        overrides: cachedOverrides,
+        extraProducts: cachedExtraProducts,
       });
     }
 
@@ -28,7 +33,7 @@ export async function GET() {
         images, gtin13, stock_geneva, stock_portugal, main_location, status, deleted_at,
         nutrition, ingredients, allergens, usage_instructions, short_description, description,
         product_variants (
-          id, woo_id, sku, attribute_name, attribute_value, price, compare_at_price,
+          id, woo_id, sku, attribute_name, attribute_value, format, price, compare_at_price,
           image_url, stock_geneva, stock_portugal, gtin13
         )
       `)
@@ -40,7 +45,17 @@ export async function GET() {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
+    const staticKeys = new Set<string>();
+    for (const p of PRODUCTS) {
+      if (p.id) {
+        staticKeys.add(p.id.toLowerCase().trim());
+        staticKeys.add(p.id.toLowerCase().trim().replace(/^prod-/, ''));
+      }
+      if (p.slug?.fr) staticKeys.add(p.slug.fr.toLowerCase().trim());
+    }
+
     const overrides: Record<string, any> = {};
+    const extraProducts: ProductItem[] = [];
 
     for (const p of dbProducts || []) {
       const variantPrices = Array.isArray(p.product_variants)
@@ -81,17 +96,30 @@ export async function GET() {
         ingredients: p.ingredients,
         allergens: p.allergens,
         usageInstructions: p.usage_instructions,
-        variants: Array.isArray(p.product_variants) ? p.product_variants.map((v: any) => ({
-          id: v.id,
-          sku: v.sku,
-          flavor: v.attribute_value,
-          priceChf: Number(v.price) || (effectivePriceChf || 0),
-          compareAtPriceChf: v.compare_at_price ? Number(v.compare_at_price) : undefined,
-          image: v.image_url,
-          stockGeneva: Number(v.stock_geneva) || 0,
-          stockPortugal: Number(v.stock_portugal) || 0,
-          gtin13: v.gtin13 || ''
-        })) : []
+        variants: Array.isArray(p.product_variants) ? p.product_variants.map((v: any) => {
+          const flv = v.attribute_value || 'Standard';
+          const vFormat =
+            (typeof v.format === 'string' && v.format.trim()) ||
+            (flv.includes('4KG') ? '4 KG' : flv.includes('3KG') ? '3 KG' : '1 unité');
+          const vPrice = Number(v.price) > 0 ? Number(v.price) : (effectivePriceChf || 0);
+          return {
+            id: v.id,
+            sku: v.sku,
+            flavor: flv,
+            flavorName: { fr: flv, de: flv, it: flv, en: flv },
+            format: vFormat,
+            priceChf: vPrice,
+            priceEurEurope: Math.round(vPrice * 0.95 * 100) / 100,
+            priceEur: Math.round(vPrice * 0.95 * 100) / 100,
+            compareAtPriceChf: v.compare_at_price ? Number(v.compare_at_price) : undefined,
+            image: v.image_url,
+            stockGeneva: Number(v.stock_geneva) || 0,
+            stockPortugal: Number(v.stock_portugal) || 0,
+            inventoryQuantity: (Number(v.stock_geneva) || 0) + (Number(v.stock_portugal) || 0),
+            inStock: ((Number(v.stock_geneva) || 0) + (Number(v.stock_portugal) || 0)) > 0,
+            gtin13: v.gtin13 || ''
+          };
+        }) : []
       };
 
       if (p.id) overrides[p.id] = entry;
@@ -104,14 +132,23 @@ export async function GET() {
         overrides[cleanWid] = entry;
         overrides[`prod-${cleanWid}`] = entry;
       }
+
+      const idNorm = String(p.id || '').toLowerCase().trim();
+      const slugNorm = String(p.slug || '').toLowerCase().trim();
+      const wooClean = String(p.woo_id || '').toLowerCase().trim().replace(/^prod-/, '');
+      if (!staticKeys.has(idNorm) && !staticKeys.has(slugNorm) && (!wooClean || !staticKeys.has(wooClean))) {
+        extraProducts.push(mapDbProductToProductItem(p));
+      }
     }
 
     cachedOverrides = overrides;
+    cachedExtraProducts = extraProducts;
     cachedAt = Date.now();
 
     return NextResponse.json({
       success: true,
-      overrides
+      overrides,
+      extraProducts,
     });
   } catch (err: any) {
     console.error('[Catalog Overrides API] Unexpected error:', err);

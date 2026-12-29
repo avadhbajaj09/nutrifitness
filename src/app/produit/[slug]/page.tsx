@@ -127,7 +127,7 @@ export default async function ProductDetailPage({ params }: Props) {
         nutrition, ingredients, allergens, usage_instructions,
         main_location, stock_geneva, stock_portugal, status, deleted_at,
         product_variants (
-          id, woo_id, sku, attribute_name, attribute_value, price, compare_at_price,
+          id, woo_id, sku, attribute_name, attribute_value, format, price, compare_at_price,
           image_url, stock_geneva, stock_portugal, gtin13
         )
       `)
@@ -287,8 +287,15 @@ export default async function ProductDetailPage({ params }: Props) {
         const pt = Number(v.stock_portugal) || 0;
         const tot = gen + pt;
         const flavor = v.attribute_value || 'Standard';
-        const rawVar = rawProduct?.variants?.find((rv: any) => rv.id === v.id || rv.sku === v.sku || (rv.flavorName?.fr && rv.flavorName.fr.toLowerCase() === flavor.toLowerCase()));
-        const format = rawVar?.format || (flavor.includes('4KG') ? '4 KG' : (flavor.includes('3KG') ? '3 KG' : (v.attribute_name === 'poids' ? flavor : '1 unité')));
+        const rawVar = rawProduct?.variants?.find((rv: any) =>
+          rv.id === v.id ||
+          (v.sku && rv.sku === v.sku) ||
+          (rv.flavorName?.fr && rv.flavorName.fr.toLowerCase() === flavor.toLowerCase() &&
+            (!v.format || !rv.format || rv.format.toLowerCase() === v.format.toLowerCase()))
+        );
+        const format = (typeof v.format === 'string' && v.format.trim())
+          ? v.format.trim()
+          : (rawVar?.format || (flavor.includes('4KG') ? '4 KG' : (flavor.includes('3KG') ? '3 KG' : (v.attribute_name === 'poids' ? flavor : '1 unité'))));
         return {
           id: v.id,
           sku: v.sku || ('NF-' + (v.woo_id || v.id.slice(0, 8))),
