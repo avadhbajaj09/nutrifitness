@@ -723,7 +723,9 @@ export type CoachFunnelEventName =
   | 'coach_plan_generated'
   | 'coach_pdf_downloaded'
   | 'coach_product_selected'
-  | 'coach_cart_transfer';
+  | 'coach_cart_transfer'
+  | 'coach_checkout_started'
+  | 'coach_purchase_unlocked';
 
 export function trackCoachFunnel(
   eventName: CoachFunnelEventName,
@@ -732,7 +734,7 @@ export function trackCoachFunnel(
     coach_goal?: string;
     coach_diet?: string;
     coach_supplements?: string;
-    coach_plan_type?: 'free_7d';
+    coach_plan_type?: 'free_7d' | 'premium_30d' | 'coaching_monthly';
     product_alias?: string;
     item_id?: string;
     item_count?: number;

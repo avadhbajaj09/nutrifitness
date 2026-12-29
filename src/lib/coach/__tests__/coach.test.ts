@@ -14,10 +14,11 @@ if (fs.existsSync(envPath)) {
 }
 
 import { COACH_FOODS, type CoachLocale } from '../foods';
-import { buildWeeklyPlan, estimateCalories } from '../calculator';
-import { buildFreeCoachPdf } from '../pdf';
+import { buildWeeklyPlan, buildExtendedPlan, estimateCalories } from '../calculator';
+import { buildFreeCoachPdf, buildPremiumCoachPdf } from '../pdf';
 import { getCoachLiveCatalogue } from '../catalogue';
 import { trCoach } from '../i18n';
+import { signCoachToken, verifyCoachToken } from '../entitlements';
 
 async function main() {
   console.log('=== NUTRIFIT COACH INTEGRATION TEST SUITE ===');
@@ -67,7 +68,9 @@ async function main() {
     }
 
     const samplePlan = buildWeeklyPlan('muscle', 'classic', okGain.targetKcal, loc);
-    const pdfBytes = buildFreeCoachPdf(
+    if (loc === 'en') assert.equal(samplePlan.days[0].name, 'Mon', 'English day name translated');
+    if (loc === 'de') assert.equal(samplePlan.days[0].name, 'Mo', 'German day name translated');
+    const pdfBytes = await buildFreeCoachPdf(
       {
         goal: trCoach('Prise de muscle', loc),
         diet: trCoach('Classique', loc),
@@ -79,13 +82,38 @@ async function main() {
       loc
     );
     const header = Buffer.from(pdfBytes.slice(0, 8)).toString('latin1');
-    const tail = Buffer.from(pdfBytes.slice(-8)).toString('latin1');
-    assert.ok(header.startsWith('%PDF-1.4'), `${loc} PDF header valid`);
+    const tail = Buffer.from(pdfBytes.slice(-16)).toString('latin1');
+    assert.ok(header.startsWith('%PDF-1.'), `${loc} PDF header valid`);
     assert.ok(tail.includes('%%EOF'), `${loc} PDF footer valid`);
   }
   console.log('  ✅ 7-day planner + A4 PDF generation verified across all 4 languages, 3 goals, 3 diets.');
 
-  // 4. Live PostgreSQL Coach catalogue mapping
+  // 4. 30-day Premium generator & HMAC token integrity
+  const plan30 = buildExtendedPlan('weight', 'veg', 2400, 'en', 30);
+  assert.equal(plan30.days.length, 30, '30-day plan must generate 30 days');
+  assert.ok(plan30.days[0].name.includes('Monday'), 'Day 1 heading translated to Monday');
+  const premBytes = await buildPremiumCoachPdf(
+    {
+      goal: trCoach('Perte de poids', 'en'),
+      diet: trCoach('Végétarien', 'en'),
+      target: 2400,
+      days: plan30.days,
+      shopping: plan30.shopping,
+      products: [],
+      isPremium: true,
+      customerName: 'Test Client',
+      budgetLabel: 'Balanced',
+    },
+    'en'
+  );
+  assert.ok(Buffer.from(premBytes.slice(0, 8)).toString('latin1').startsWith('%PDF-1.'), '30-day PDF valid');
+
+  const signed = signCoachToken({ eid: '00000000-0000-0000-0000-000000000001', ord: 'NFC-TEST01', plan: 'premium_30d' });
+  assert.equal(verifyCoachToken(signed)?.ord, 'NFC-TEST01', 'Signed Coach token verifies cleanly');
+  assert.equal(verifyCoachToken(`${signed}tamper`), null, 'Tampered Coach token rejected');
+  console.log('  ✅ 30-day Premium generator & signed entitlement token verified.');
+
+  // 5. Live PostgreSQL Coach catalogue mapping
   if (process.env.DATABASE_URL) {
     const ch = await getCoachLiveCatalogue('CH');
     assert.equal(ch.whey.cartable, true, 'whey live');

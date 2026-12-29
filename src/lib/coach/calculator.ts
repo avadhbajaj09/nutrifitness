@@ -330,6 +330,68 @@ export function estimateCalories(
   };
 }
 
+export function buildExtendedPlan(
+  goal: CoachGoal,
+  diet: CoachDiet,
+  calorieTarget: number | null,
+  locale: CoachLocale,
+  totalDays: number = 30
+): { days: PlannedDay[]; shopping: ShoppingItem[] } {
+  const shoppingAcc: Record<string, number> = {};
+  const foodsDict = COACH_FOODS[locale] || COACH_FOODS.fr;
+  const FULL_DAY_KEYS_FR = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'] as const;
+
+  const days: PlannedDay[] = Array.from({ length: totalDays }, (_, idx) => {
+    const dayIdx = idx % 7;
+    const rawMeals = makeBaseDay((dayIdx + Math.floor(idx / 7)) % 7, goal, diet);
+    const baseKcal = sumMacros(rawMeals.flatMap((m) => m[1]), locale).k;
+    const factor = calorieTarget ? Math.max(0.75, Math.min(1.55, calorieTarget / baseKcal)) : 1;
+
+    const scaledMeals: Array<[string, Array<[string, number]>]> = rawMeals.map(([mealFr, items]) => [
+      trCoach(mealFr, locale),
+      items.map(([key, grams]) => [key, Math.max(5, Math.round((grams * factor) / 5) * 5)]),
+    ]);
+
+    const dayTotal = sumMacros(scaledMeals.flatMap((m) => m[1]), locale);
+
+    const meals: PlannedMeal[] = scaledMeals.map(([mealName, items]) => {
+      const mealTotal = sumMacros(items, locale);
+      const rows: MealRow[] = items.map(([key, g]) => {
+        shoppingAcc[key] = (shoppingAcc[key] || 0) + g;
+        const f = foodsDict[key] || COACH_FOODS.fr[key];
+        const m = macroOf(key, g, locale);
+        return {
+          key,
+          name: f.name,
+          prep: f.prep,
+          grams: g,
+          ...m,
+        };
+      });
+      return { name: mealName, rows, total: mealTotal };
+    });
+
+    const weekday = trCoach(FULL_DAY_KEYS_FR[dayIdx], locale);
+    return {
+      name: `${trCoach('Jour', locale) === 'Jour' && locale !== 'fr' ? (locale === 'en' ? 'Day' : locale === 'de' ? 'Tag' : 'Giorno') : 'Jour'} ${idx + 1} · ${weekday}`,
+      meals,
+      total: dayTotal,
+    };
+  });
+
+  const shopping: ShoppingItem[] = Object.entries(shoppingAcc).map(([key, grams]) => {
+    const f = foodsDict[key] || COACH_FOODS.fr[key];
+    return {
+      key,
+      name: f.name,
+      prep: f.prep,
+      grams,
+    };
+  });
+
+  return { days, shopping };
+}
+
 export function getTrackerWeekKey(): string {
   const d = new Date();
   d.setHours(12, 0, 0, 0);

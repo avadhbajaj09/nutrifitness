@@ -145,6 +145,37 @@ export default function CoachApp({ initialLocale, initialCatalogue }: CoachAppPr
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
   const [pdfStatus, setPdfStatus] = useState<string>('');
 
+  // Stripe Paid Plans (Step 4 Premium 39 CHF & Step 5 Coaching 99 CHF/mo) + Client Portal
+  const [checkoutPlan, setCheckoutPlan] = useState<'premium_30d' | 'coaching_monthly' | null>(null);
+  const [checkoutName, setCheckoutName] = useState<string>('');
+  const [checkoutEmail, setCheckoutEmail] = useState<string>('');
+  const [checkoutBudget, setCheckoutBudget] = useState<'economique' | 'equilibre' | 'confort'>('equilibre');
+  const [checkoutExcluded, setCheckoutExcluded] = useState<string>('');
+  const [checkoutConsent, setCheckoutConsent] = useState<boolean>(false);
+  const [checkoutLoading, setCheckoutLoading] = useState<boolean>(false);
+  const [checkoutError, setCheckoutError] = useState<string>('');
+  const [paidNotice, setPaidNotice] = useState<string>('');
+  const [activeEntitlement, setActiveEntitlement] = useState<{
+    token: string;
+    orderNumber: string;
+    planType: 'premium_30d' | 'coaching_monthly';
+    customerName: string;
+    checkins: Array<{
+      week_number: number;
+      notes: string;
+      adherence_score: number | null;
+      energy_score: number | null;
+      coach_reply: string;
+      coach_approved: boolean;
+    }>;
+  } | null>(null);
+  const [portalWeek, setPortalWeek] = useState<number>(1);
+  const [portalNotes, setPortalNotes] = useState<string>('');
+  const [portalAdherence, setPortalAdherence] = useState<number>(8);
+  const [portalEnergy, setPortalEnergy] = useState<number>(8);
+  const [portalSaving, setPortalSaving] = useState<boolean>(false);
+  const [portalStatus, setPortalStatus] = useState<string>('');
+
   // Weekly tracker (opt-in localStorage only)
   const [trackerChecks, setTrackerChecks] = useState<boolean[]>(() => Array(7).fill(false));
   const [trackerRemember, setTrackerRemember] = useState<boolean>(false);
@@ -230,6 +261,59 @@ export default function CoachApp({ initialLocale, initialCatalogue }: CoachAppPr
     }
     return null;
   };
+
+  // Verify returned Stripe session or stored Coach access token
+  useEffect(() => {
+    const sessId = searchParams?.get('coach_session_id')?.trim() || '';
+    const urlToken = searchParams?.get('coach_access')?.trim() || '';
+    const canceled = searchParams?.get('coach_canceled') === 'true';
+
+    if (canceled) {
+      setPaidNotice('Paiement annulé — tu peux finaliser à tout moment.');
+    }
+
+    let storedToken = '';
+    try {
+      storedToken = localStorage.getItem('nutrifit-coach-access-token') || '';
+    } catch {}
+
+    const tokenToCheck = urlToken || storedToken;
+    if (!sessId && !tokenToCheck) return;
+
+    const query = sessId
+      ? `session_id=${encodeURIComponent(sessId)}`
+      : `token=${encodeURIComponent(tokenToCheck)}`;
+
+    fetch(`/api/coach/access?${query}`, { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.active && data?.token) {
+          try {
+            localStorage.setItem('nutrifit-coach-access-token', data.token);
+          } catch {}
+          setActiveEntitlement({
+            token: data.token,
+            orderNumber: data.orderNumber,
+            planType: data.planType,
+            customerName: data.customerName || '',
+            checkins: Array.isArray(data.checkins) ? data.checkins : [],
+          });
+          if (sessId) {
+            trackCoachFunnel('coach_purchase_unlocked', {
+              coach_locale: locale,
+              coach_plan_type: data.planType,
+              value: Number(data.amountChf || (data.planType === 'coaching_monthly' ? 99 : 39)),
+              currency: 'CHF',
+            });
+          }
+        } else if (!sessId && storedToken) {
+          try {
+            localStorage.removeItem('nutrifit-coach-access-token');
+          } catch {}
+        }
+      })
+      .catch(() => {});
+  }, [searchParams, locale]);
 
   useEffect(() => {
     refreshLiveCatalogue(countryCode || 'CH');
@@ -396,8 +480,9 @@ export default function CoachApp({ initialLocale, initialCatalogue }: CoachAppPr
     setCalResult(res);
   };
 
-  const handleDownloadFreePdf = () => {
+  const handleDownloadFreePdf = async () => {
     try {
+      setPdfStatus(t('Chargement...'));
       const goalLabel = t(goal === 'muscle' ? 'Prise de muscle' : goal === 'weight' ? 'Perte de poids' : 'Maintien du poids');
       const dietLabel = t(diet === 'classic' ? 'Classique' : diet === 'veg' ? 'Végétarien' : 'Végétal');
       const productsForPdf = selection.map((row) => {
@@ -413,7 +498,7 @@ export default function CoachApp({ initialLocale, initialCatalogue }: CoachAppPr
         };
       });
 
-      const bytes = buildFreeCoachPdf(
+      const bytes = await buildFreeCoachPdf(
         {
           goal: goalLabel,
           diet: dietLabel,
@@ -602,6 +687,111 @@ export default function CoachApp({ initialLocale, initialCatalogue }: CoachAppPr
     setTrackerFeedback(t('Suivi effacé.'));
   };
 
+  const handleStartStripeCheckout = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!checkoutPlan) return;
+    setCheckoutError('');
+    if (!checkoutConsent) {
+      setCheckoutError(t('J’accepte les CGV et le traitement de mes préférences pour générer mon programme NutriFit.'));
+      return;
+    }
+    setCheckoutLoading(true);
+    try {
+      trackCoachFunnel('coach_checkout_started', {
+        coach_locale: locale,
+        coach_plan_type: checkoutPlan,
+        value: checkoutPlan === 'coaching_monthly' ? 99 : 39,
+        currency: 'CHF',
+      });
+      const res = await fetch('/api/coach/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          planType: checkoutPlan,
+          locale,
+          customerName: checkoutName,
+          customerEmail: checkoutEmail,
+          goal,
+          diet,
+          supplements: supplementsPref,
+          targetKcal: calResult?.targetKcal ? Math.round(calResult.targetKcal) : null,
+          budgetLevel: checkoutBudget,
+          excludedFoods: checkoutExcluded,
+          consentAccepted: true,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data?.url) {
+        throw new Error(data?.error || 'Impossible de créer la session Stripe.');
+      }
+      window.location.href = data.url;
+    } catch (err: any) {
+      setCheckoutError(err?.message || 'Erreur Stripe.');
+      setCheckoutLoading(false);
+    }
+  };
+
+  const handleSaveCheckin = async () => {
+    if (!activeEntitlement) return;
+    setPortalSaving(true);
+    setPortalStatus('');
+    try {
+      const res = await fetch('/api/coach/portal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          token: activeEntitlement.token,
+          weekNumber: portalWeek,
+          notes: portalNotes,
+          adherenceScore: portalAdherence,
+          energyScore: portalEnergy,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error || 'Erreur');
+      setActiveEntitlement((prev) => {
+        if (!prev) return prev;
+        const filtered = prev.checkins.filter((c) => c.week_number !== portalWeek);
+        return { ...prev, checkins: [...filtered, data.checkin].sort((a, b) => a.week_number - b.week_number) };
+      });
+      setPortalStatus('Bilan enregistré.');
+    } catch (err: any) {
+      setPortalStatus(err?.message || 'Erreur');
+    } finally {
+      setPortalSaving(false);
+    }
+  };
+
+  const handleOpenBillingPortal = async () => {
+    if (!activeEntitlement) return;
+    try {
+      const res = await fetch('/api/coach/billing-portal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: activeEntitlement.token }),
+      });
+      const data = await res.json();
+      if (res.ok && data?.url) window.location.href = data.url;
+      else setPortalStatus(data?.error || 'Portail indisponible.');
+    } catch {
+      setPortalStatus('Portail indisponible.');
+    }
+  };
+
+  const handleDeletePortalData = async () => {
+    if (!activeEntitlement) return;
+    const res = await fetch(`/api/coach/portal?token=${encodeURIComponent(activeEntitlement.token)}`, {
+      method: 'DELETE',
+    });
+    if (res.ok) {
+      try {
+        localStorage.removeItem('nutrifit-coach-access-token');
+      } catch {}
+      setActiveEntitlement(null);
+      setPaidNotice('Données coaching supprimées.');
+    }
+  };
+
   const dayNamesFr = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
   const currentDayPlan = weeklyPlan.days[activeDay] || weeklyPlan.days[0];
   const checkedCount = trackerChecks.filter(Boolean).length;
@@ -645,6 +835,117 @@ export default function CoachApp({ initialLocale, initialCatalogue }: CoachAppPr
       </header>
 
       <main className="coach-main">
+        {paidNotice && (
+          <div className="panel" style={{ marginBottom: 16, borderColor: '#27e5a7', background: '#11221d' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+              <p className="small" style={{ color: '#e6f6f0', margin: 0 }}>{paidNotice}</p>
+              <button type="button" className="secondary" style={{ minHeight: 34, padding: '6px 12px' }} onClick={() => setPaidNotice('')}>×</button>
+            </div>
+          </div>
+        )}
+
+        {activeEntitlement && (
+          <section className="panel" id="paidAccessPanel" style={{ marginBottom: 20, borderColor: '#27e5a7', background: 'linear-gradient(135deg,#122922,#101416)' }}>
+            <div className="eyebrow">
+              {activeEntitlement.planType === 'coaching_monthly'
+                ? t('Coaching Individuel actif')
+                : t('Accès Premium 30 jours activé')}
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 16 }}>
+              <div>
+                <h2 style={{ margin: '4px 0' }}>
+                  {activeEntitlement.customerName} · #{activeEntitlement.orderNumber}
+                </h2>
+                <p className="small" style={{ margin: 0, color: '#bfe6d7' }}>
+                  {t('Programme nutrition adapté à ton objectif, à tes préférences et à ton budget.')}
+                </p>
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+                <a
+                  className="primary"
+                  href={`/api/coach/pdf/premium?token=${encodeURIComponent(activeEntitlement.token)}`}
+                  download
+                >
+                  {t('Télécharger mon PDF 30 jours ↓')}
+                </a>
+                {activeEntitlement.planType === 'coaching_monthly' && (
+                  <button type="button" className="secondary" onClick={handleOpenBillingPortal}>
+                    {t('Gérer / résilier mon abonnement')}
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {activeEntitlement.planType === 'coaching_monthly' && (
+              <div style={{ marginTop: 18, paddingTop: 16, borderTop: '1px solid #26483d' }}>
+                <h3 style={{ marginTop: 0 }}>{t('Mes bilans hebdomadaires')}</h3>
+                <div className="tabs" role="tablist">
+                  {[1, 2, 3, 4].map((w) => (
+                    <button
+                      key={w}
+                      type="button"
+                      className={portalWeek === w ? 'active' : ''}
+                      onClick={() => {
+                        setPortalWeek(w);
+                        const existing = activeEntitlement.checkins.find((c) => c.week_number === w);
+                        setPortalNotes(existing?.notes || '');
+                        setPortalAdherence(existing?.adherence_score ?? 8);
+                        setPortalEnergy(existing?.energy_score ?? 8);
+                      }}
+                    >
+                      S{w}
+                    </button>
+                  ))}
+                </div>
+                <div className="calc-grid" style={{ marginTop: 10 }}>
+                  <label>
+                    Adhésion (1–10)
+                    <input type="number" min={1} max={10} value={portalAdherence} onChange={(e) => setPortalAdherence(Number(e.target.value))} />
+                  </label>
+                  <label>
+                    Énergie (1–10)
+                    <input type="number" min={1} max={10} value={portalEnergy} onChange={(e) => setPortalEnergy(Number(e.target.value))} />
+                  </label>
+                </div>
+                <label style={{ display: 'grid', gap: 6, marginTop: 10, fontSize: 13 }}>
+                  Notes hebdomadaires
+                  <textarea
+                    rows={3}
+                    value={portalNotes}
+                    onChange={(e) => setPortalNotes(e.target.value)}
+                    style={{ background: '#0e1415', color: '#f3f5f6', border: '1px solid #2a3a37', borderRadius: 10, padding: 10 }}
+                  />
+                </label>
+                {(() => {
+                  const found = activeEntitlement.checkins.find((c) => c.week_number === portalWeek);
+                  return found?.coach_approved && found?.coach_reply ? (
+                    <div className="panel" style={{ marginTop: 10, background: '#162f27', borderColor: '#27e5a7' }}>
+                      <strong style={{ color: '#27e5a7' }}>Retour validé — Marco :</strong>
+                      <p style={{ margin: '6px 0 0' }}>{found.coach_reply}</p>
+                    </div>
+                  ) : null;
+                })()}
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 12 }}>
+                  <button type="button" className="primary" disabled={portalSaving} onClick={handleSaveCheckin}>
+                    {t('Enregistrer ce bilan')}
+                  </button>
+                  <a
+                    className="secondary"
+                    href={`/api/coach/portal?token=${encodeURIComponent(activeEntitlement.token)}&export=json`}
+                    download
+                  >
+                    {t('Exporter mes données (JSON)')}
+                  </a>
+                  <button type="button" className="secondary" onClick={handleDeletePortalData}>
+                    {t('Supprimer mes données')}
+                  </button>
+                </div>
+                {portalStatus && <p className="small" style={{ marginTop: 8, color: '#27e5a7' }}>{portalStatus}</p>}
+              </div>
+            )}
+          </section>
+        )}
+
         {!showResult && (
           <>
             <section className="hero" id="hero">
@@ -757,9 +1058,17 @@ export default function CoachApp({ initialLocale, initialCatalogue }: CoachAppPr
                   <li>{t('Liste de courses et PDF 30 jours')}</li>
                   <li>{t('Compléments facultatifs')}</li>
                 </ul>
-                <p className="small" style={{ marginTop: 'auto', color: '#27e5a7' }}>
-                  {t('L’offre n’est pas encore disponible à l’achat. Aucun paiement demandé.')}
-                </p>
+                <button
+                  type="button"
+                  className="primary"
+                  style={{ marginTop: 'auto', width: '100%' }}
+                  onClick={() => {
+                    setCheckoutPlan('premium_30d');
+                    setCheckoutError('');
+                  }}
+                >
+                  {t('Payer 39 CHF · Carte / TWINT →')}
+                </button>
               </article>
 
               <article className="offer-card follow-up">
@@ -767,7 +1076,7 @@ export default function CoachApp({ initialLocale, initialCatalogue }: CoachAppPr
                 <div className="premium-price">
                   99 CHF <span className="small">/ {locale === 'en' ? 'month' : locale === 'de' ? 'Monat' : locale === 'it' ? 'mese' : 'mois'}</span>
                 </div>
-                <p className="small">{t('Accompagnement de A à Z · offre en préparation')}</p>
+                <p className="small">{t('Accompagnement de A à Z')}</p>
                 <p>{t('Un accompagnement individuel avec suivi hebdomadaire et ajustements validés.')}</p>
                 <ul className="small" style={{ paddingLeft: 18, margin: '8px 0' }}>
                   <li>{t('Bilan initial : objectif, habitudes et contraintes')}</li>
@@ -775,11 +1084,94 @@ export default function CoachApp({ initialLocale, initialCatalogue }: CoachAppPr
                   <li>{t('4 bilans hebdomadaires et ajustements proposés')}</li>
                   <li>{t('Relecture et validation avant chaque nouvelle version')}</li>
                 </ul>
-                <p className="small" style={{ marginTop: 'auto' }}>
-                  {t('Les situations médicales nécessitent un professionnel de santé qualifié. Le suivi et le paiement ne sont pas encore activés.')}
-                </p>
+                <button
+                  type="button"
+                  className="secondary"
+                  style={{ marginTop: 'auto', width: '100%', borderColor: '#27e5a7', color: '#27e5a7' }}
+                  onClick={() => {
+                    setCheckoutPlan('coaching_monthly');
+                    setCheckoutError('');
+                  }}
+                >
+                  {t('S’abonner 99 CHF / mois · Carte →')}
+                </button>
               </article>
             </div>
+
+            {checkoutPlan && (
+              <form
+                onSubmit={handleStartStripeCheckout}
+                className="panel"
+                style={{ marginTop: 18, borderColor: '#27e5a7', background: '#111b19' }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+                  <h3 style={{ margin: 0, color: '#27e5a7' }}>
+                    {checkoutPlan === 'coaching_monthly'
+                      ? `${t('Coaching individuel')} · 99 CHF / ${locale === 'en' ? 'month' : locale === 'de' ? 'Monat' : locale === 'it' ? 'mese' : 'mois'}`
+                      : `Premium · 39 CHF`}
+                  </h3>
+                  <button type="button" className="secondary" style={{ minHeight: 34, padding: '6px 12px' }} onClick={() => setCheckoutPlan(null)}>
+                    ×
+                  </button>
+                </div>
+                <div className="calc-grid" style={{ marginTop: 12 }}>
+                  <label>
+                    {t('Nom complet')}
+                    <input
+                      type="text"
+                      required
+                      minLength={2}
+                      value={checkoutName}
+                      onChange={(e) => setCheckoutName(e.target.value)}
+                      placeholder="Marc Dupont"
+                    />
+                  </label>
+                  <label>
+                    {t('E-mail pour recevoir ton accès')}
+                    <input
+                      type="email"
+                      required
+                      value={checkoutEmail}
+                      onChange={(e) => setCheckoutEmail(e.target.value)}
+                      placeholder="nom@exemple.ch"
+                    />
+                  </label>
+                  <label>
+                    {t('Budget courses')}
+                    <select value={checkoutBudget} onChange={(e) => setCheckoutBudget(e.target.value as any)}>
+                      <option value="economique">{t('Économique')}</option>
+                      <option value="equilibre">{t('Équilibré')}</option>
+                      <option value="confort">{t('Confort')}</option>
+                    </select>
+                  </label>
+                  <label>
+                    {t('Préférences ou aliments à éviter (facultatif)')}
+                    <input
+                      type="text"
+                      maxLength={300}
+                      value={checkoutExcluded}
+                      onChange={(e) => setCheckoutExcluded(e.target.value)}
+                    />
+                  </label>
+                </div>
+                <label className="check" style={{ marginTop: 12 }}>
+                  <input
+                    type="checkbox"
+                    checked={checkoutConsent}
+                    onChange={(e) => setCheckoutConsent(e.target.checked)}
+                  />
+                  <span>{t('J’accepte les CGV et le traitement de mes préférences pour générer mon programme NutriFit.')}</span>
+                </label>
+                {checkoutError && <p className="error" role="alert">{checkoutError}</p>}
+                <button type="submit" className="primary" disabled={checkoutLoading} style={{ marginTop: 10 }}>
+                  {checkoutLoading
+                    ? t('Redirection vers Stripe...')
+                    : checkoutPlan === 'coaching_monthly'
+                    ? t('S’abonner 99 CHF / mois · Carte →')
+                    : t('Payer 39 CHF · Carte / TWINT →')}
+                </button>
+              </form>
+            )}
           </section>
         )}
 
@@ -1435,6 +1827,31 @@ export default function CoachApp({ initialLocale, initialCatalogue }: CoachAppPr
                       {pdfStatus}
                     </p>
                   )}
+                  <div style={{ marginTop: 14, paddingTop: 12, borderTop: '1px solid #2b4d42' }}>
+                    {activeEntitlement ? (
+                      <a
+                        className="secondary"
+                        style={{ width: '100%', textAlign: 'center', borderColor: '#27e5a7', color: '#27e5a7' }}
+                        href={`/api/coach/pdf/premium?token=${encodeURIComponent(activeEntitlement.token)}`}
+                        download
+                      >
+                        {t('Télécharger mon PDF 30 jours ↓')}
+                      </a>
+                    ) : (
+                      <button
+                        type="button"
+                        className="secondary"
+                        style={{ width: '100%', borderColor: '#27e5a7', color: '#27e5a7' }}
+                        onClick={() => {
+                          setShowResult(false);
+                          setCheckoutPlan('premium_30d');
+                          setTimeout(() => document.getElementById('offers')?.scrollIntoView({ behavior: 'smooth' }), 60);
+                        }}
+                      >
+                        {t('Payer 39 CHF · Carte / TWINT →')}
+                      </button>
+                    )}
+                  </div>
                 </div>
 
                 {/* Live Selection Cart & Store Cart Transfer */}
