@@ -183,6 +183,14 @@ export default function Header() {
               )}
             </div>
 
+            {/* NutriFit Coach */}
+            <Link 
+              href="/coach/" 
+              className="h-9 inline-flex items-center font-heading font-bold text-xs uppercase tracking-wider text-[#27e5a7] hover:text-[#6ef0c3] transition-colors leading-none"
+            >
+              <span>NutriFit Coach</span>
+            </Link>
+
             {/* Coaching Personnalisé */}
             <Link 
               href="/coaching-nutritionnel-personnalise/" 

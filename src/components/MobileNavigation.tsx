@@ -254,6 +254,24 @@ export default function MobileNavigation({ isOpen, onClose, initialTab = null }:
             )}
           </div>
 
+          {/* NutriFit Coach */}
+          <Link 
+            href="/coach/" 
+            onClick={onClose} 
+            className="flex items-center justify-between px-3.5 py-3 rounded-xl bg-[#27e5a7]/10 border border-[#27e5a7]/30 text-white hover:bg-[#27e5a7]/20 transition-colors min-h-[48px]"
+          >
+            <div className="flex items-center gap-2.5">
+              <Dumbbell className="w-4 h-4 text-[#27e5a7]" />
+              <div className="flex flex-col">
+                <span className="text-xs font-black uppercase font-heading text-[#27e5a7]">NutriFit Coach</span>
+                <span className="text-[10px] text-white/60">Guide 7j gratuit &amp; plans 30j PDF</span>
+              </div>
+            </div>
+            <span className="text-[9px] px-2 py-0.5 rounded-full bg-[#27e5a7] text-black font-black uppercase">
+              New
+            </span>
+          </Link>
+
           {/* Coaching Personnalisé */}
           <Link 
             href="/coaching-nutritionnel-personnalise/" 

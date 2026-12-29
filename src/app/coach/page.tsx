@@ -10,8 +10,8 @@ export const metadata: Metadata = {
   description:
     'Construis ton guide nutrition gratuit : sept jours d’idées repas, calories estimées, protéines, glucides, lipides et compléments facultatifs. NutriFit, Genève depuis 2015.',
   robots: {
-    index: false,
-    follow: false,
+    index: true,
+    follow: true,
   },
   alternates: {
     canonical: 'https://nutrifitness.ch/coach/',

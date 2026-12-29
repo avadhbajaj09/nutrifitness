@@ -39,8 +39,8 @@ export async function generateMetadata({ params }: { params: { lang: string } })
     title: meta.title,
     description: meta.description,
     robots: {
-      index: false,
-      follow: false,
+      index: true,
+      follow: true,
     },
     alternates: {
       canonical: `https://nutrifitness.ch/coach/${lang}/`,
