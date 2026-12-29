@@ -713,3 +713,48 @@ export function trackMetaAddPaymentInfo(params: {
 
   return evId;
 }
+
+// -------------------------------------------------------------
+// NutriFit Coach Anonymous Funnel Tracking (Strict No-Health-Data)
+// -------------------------------------------------------------
+
+export type CoachFunnelEventName =
+  | 'coach_opened'
+  | 'coach_plan_generated'
+  | 'coach_pdf_downloaded'
+  | 'coach_product_selected'
+  | 'coach_cart_transfer';
+
+export function trackCoachFunnel(
+  eventName: CoachFunnelEventName,
+  params: {
+    coach_locale?: string;
+    coach_goal?: string;
+    coach_diet?: string;
+    coach_supplements?: string;
+    coach_plan_type?: 'free_7d';
+    product_alias?: string;
+    item_id?: string;
+    item_count?: number;
+    value?: number;
+    currency?: string;
+  } = {}
+): void {
+  if (!hasAnalyticsConsent()) return;
+  const payload: Record<string, unknown> = {
+    event: eventName,
+    funnel: 'nutrifit_coach',
+  };
+  if (params.coach_locale) payload.coach_locale = params.coach_locale;
+  if (params.coach_goal) payload.coach_goal = params.coach_goal;
+  if (params.coach_diet) payload.coach_diet = params.coach_diet;
+  if (params.coach_supplements) payload.coach_supplements = params.coach_supplements;
+  if (params.coach_plan_type) payload.coach_plan_type = params.coach_plan_type;
+  if (params.product_alias) payload.product_alias = params.product_alias;
+  if (params.item_id) payload.item_id = params.item_id;
+  if (typeof params.item_count === 'number') payload.item_count = params.item_count;
+  if (typeof params.value === 'number') payload.value = Math.round(params.value * 100) / 100;
+  if (params.currency) payload.currency = params.currency;
+
+  pushDataLayer(payload);
+}
