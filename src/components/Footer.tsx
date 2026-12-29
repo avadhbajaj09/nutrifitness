@@ -82,6 +82,7 @@ export default function Footer() {
                   Conseils
                 </h4>
                 <ul className="space-y-2 text-xs text-white/70">
+                  <li><Link href="/coach/" className="font-bold text-[#27e5a7] hover:underline block py-0.5">✦ NutriFit Coach (Guide & Plans)</Link></li>
                   <li><Link href="/coaching-nutritionnel-personnalise/" className="font-bold text-white hover:text-[#F80404] block py-0.5">✦ Coaching Personnalisé</Link></li>
                   <li><Link href="/guide-des-complements-alimentaires/" className="font-bold text-[#95d600] hover:underline block py-0.5">✦ Guide Ebook (66p PDF)</Link></li>
                   <li><Link href="/blog/" className="hover:text-white block py-0.5">Blog Scientifique (20 dossiers)</Link></li>
@@ -201,6 +202,7 @@ export default function Footer() {
           <div>
             <h4 className="text-xs font-black uppercase tracking-widest text-[#F80404] mb-4 font-heading">Conseils & Expertises</h4>
             <ul className="space-y-2 text-xs text-white/70">
+              <li><Link href="/coach/" className="hover:text-[#27e5a7] font-bold text-[#27e5a7] transition-colors">✦ NutriFit Coach (Plans & PDF)</Link></li>
               <li><Link href="/coaching-nutritionnel-personnalise/" className="hover:text-[#F80404] font-bold text-white transition-colors">✦ Coaching Personnalisé (Bilan Gratuit)</Link></li>
               <li><Link href="/guide-des-complements-alimentaires/" className="hover:text-[#95d600] font-bold text-white transition-colors">✦ Guide Ultime Ebook (66 pages PDF)</Link></li>
               <li><Link href="/blog/" className="hover:text-[#F80404] font-bold text-white transition-colors">✦ Blog & Guides Scientifiques (20 Dossiers)</Link></li>

@@ -26,9 +26,11 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "latest",
+    "@pdf-lib/fontkit": "^1.1.1",
     "@supabase/supabase-js": "^2",
     "jsbarcode": "^3.12.3",
     "next": "14",
+    "pdf-lib": "^1.17.1",
     "pg": "^8.23.1",
     "qrcode": "^1.5.4",
     "react": "^18",

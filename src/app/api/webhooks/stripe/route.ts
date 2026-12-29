@@ -6,6 +6,11 @@ import { isServerTrackingExcluded } from '@/lib/tracking-exclusion';
 import { getAdminSupabase } from '@/lib/supabase';
 import { executeInventoryTransaction } from '@/lib/inventory/transaction';
 import { sendOrderNotificationToAdmin, sendOrderConfirmationToCustomer } from '@/lib/email/resend';
+import {
+  activateCoachEntitlementFromSession,
+  revokeCoachEntitlementByPaymentIntent,
+  syncCoachSubscriptionStatus,
+} from '@/lib/coach/entitlements';
 
 function verifyStripeSignature(rawBody: string, sigHeader: string, secret: string): boolean {
   try {
@@ -194,6 +199,17 @@ export async function POST(req: Request) {
             });
           } catch (metaErr) {
             console.warn('[Stripe Webhook] Non-critical Meta CAPI tracking failed:', metaErr);
+          }
+        }
+
+        // Branch cleanly for NutriFit Coach digital plans (no physical inventory deduction)
+        if (session.metadata?.coach_order === 'true') {
+          try {
+            await activateCoachEntitlementFromSession(session);
+            return NextResponse.json({ received: true, coach: true }, { status: 200 });
+          } catch (coachErr: any) {
+            console.error('[Stripe Webhook] Coach activation failed:', coachErr?.message);
+            return NextResponse.json({ error: 'Coach entitlement error' }, { status: 500 });
           }
         }
 
@@ -527,6 +543,36 @@ export async function POST(req: Request) {
         } catch (failErr) {
           console.error('[Stripe Webhook] Error recording payment failure:', failErr);
         }
+      }
+    }
+
+    // 4. NutriFit Coach Refunds & Subscription Lifecycle
+    else if (event.type === 'charge.refunded') {
+      const charge = event.data?.object;
+      const piId = typeof charge?.payment_intent === 'string' ? charge.payment_intent : charge?.payment_intent?.id;
+      if (piId) {
+        await revokeCoachEntitlementByPaymentIntent(piId, 'refunded').catch((e) =>
+          console.warn('[Stripe Webhook] Coach refund revocation warning:', e?.message)
+        );
+      }
+    } else if (
+      event.type === 'customer.subscription.deleted' ||
+      event.type === 'customer.subscription.updated'
+    ) {
+      const sub = event.data?.object;
+      if (sub?.id) {
+        await syncCoachSubscriptionStatus(sub.id, String(sub.status || 'active'), sub.current_period_end).catch((e) =>
+          console.warn('[Stripe Webhook] Coach subscription sync warning:', e?.message)
+        );
+      }
+    } else if (event.type === 'invoice.payment_failed' || event.type === 'invoice.paid') {
+      const inv = event.data?.object;
+      const subId = typeof inv?.subscription === 'string' ? inv.subscription : inv?.subscription?.id;
+      if (subId) {
+        const nextStatus = event.type === 'invoice.payment_failed' ? 'past_due' : 'active';
+        await syncCoachSubscriptionStatus(subId, nextStatus, inv?.lines?.data?.[0]?.period?.end).catch((e) =>
+          console.warn('[Stripe Webhook] Coach invoice sync warning:', e?.message)
+        );
       }
     }
 
