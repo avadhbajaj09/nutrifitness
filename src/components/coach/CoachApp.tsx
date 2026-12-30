@@ -106,9 +106,10 @@ function buildAttributedUrl(rawUrl: string): string {
 export default function CoachApp({ initialLocale, initialCatalogue }: CoachAppProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { cart, addToCart, countryCode, setLocale: setStoreLocale } = useStore();
+  const { cart, addToCart, countryCode, locale: storeLocale, setLocale: setStoreLocale } = useStore();
 
   const [locale, setLocale] = useState<CoachLocale>(initialLocale);
+  const initialLangSyncedRef = useRef<boolean>(false);
   const [step, setStep] = useState<0 | 1 | 2>(0);
   const [goal, setGoal] = useState<CoachGoal>('muscle');
   const [diet, setDiet] = useState<CoachDiet>('classic');
@@ -185,12 +186,13 @@ export default function CoachApp({ initialLocale, initialCatalogue }: CoachAppPr
   const openedTrackedRef = useRef<boolean>(false);
   const t = (frText: string) => trCoach(frText, locale);
 
-  // Respect explicit ?lang= query or first-visit browser preference without forcing geo redirect
+  // Initial language resolution: ?lang= > /coach/[lang]/ > global Header StoreContext locale > browser preference
   useEffect(() => {
     const queryLang = (searchParams?.get('lang') || '').toLowerCase() as CoachLocale;
     if (queryLang && ['fr', 'en', 'de', 'it'].includes(queryLang)) {
       setLocale(queryLang);
       setStoreLocale(queryLang);
+      initialLangSyncedRef.current = true;
       try {
         localStorage.setItem(COACH_LANG_STORAGE_KEY, queryLang);
       } catch {}
@@ -200,24 +202,29 @@ export default function CoachApp({ initialLocale, initialCatalogue }: CoachAppPr
     if (initialLocale !== 'fr') {
       setLocale(initialLocale);
       setStoreLocale(initialLocale);
+      initialLangSyncedRef.current = true;
       return;
     }
 
-    try {
-      const saved = localStorage.getItem(COACH_LANG_STORAGE_KEY) as CoachLocale | null;
-      const browserLang =
-        (typeof navigator !== 'undefined'
-          ? (navigator.languages?.[0] || navigator.language || 'fr').toLowerCase().split('-')[0]
-          : 'fr') as CoachLocale;
-      const preferred = saved && ['fr', 'en', 'de', 'it'].includes(saved)
-        ? saved
-        : (['fr', 'en', 'de', 'it'].includes(browserLang) ? browserLang : 'fr');
-      if (preferred !== 'fr') {
-        setLocale(preferred);
-        setStoreLocale(preferred);
-      }
-    } catch {}
+    if (storeLocale && ['fr', 'en', 'de', 'it'].includes(storeLocale)) {
+      setLocale(storeLocale as CoachLocale);
+      initialLangSyncedRef.current = true;
+      return;
+    }
+
+    initialLangSyncedRef.current = true;
   }, [initialLocale, searchParams, setStoreLocale]);
+
+  // Sync automatically whenever user changes the single main site language switcher in Header
+  useEffect(() => {
+    if (!initialLangSyncedRef.current) return;
+    if (storeLocale && ['fr', 'en', 'de', 'it'].includes(storeLocale) && storeLocale !== locale) {
+      setLocale(storeLocale as CoachLocale);
+      try {
+        localStorage.setItem(COACH_LANG_STORAGE_KEY, storeLocale);
+      } catch {}
+    }
+  }, [storeLocale, locale]);
 
   // Track Coach opened (consent-aware, no health data)
   useEffect(() => {
@@ -324,16 +331,6 @@ export default function CoachApp({ initialLocale, initialCatalogue }: CoachAppPr
       if (pdfUrl) URL.revokeObjectURL(pdfUrl);
     };
   }, [pdfUrl]);
-
-  const handleLanguageSwitch = (target: CoachLocale) => {
-    setLocale(target);
-    setStoreLocale(target);
-    try {
-      localStorage.setItem(COACH_LANG_STORAGE_KEY, target);
-    } catch {}
-    const targetPath = target === 'fr' ? '/coach/' : `/coach/${target}/`;
-    router.push(targetPath);
-  };
 
   const weeklyPlan = useMemo(
     () => buildWeeklyPlan(goal, diet, calResult?.targetKcal ?? null, locale),
@@ -798,43 +795,7 @@ export default function CoachApp({ initialLocale, initialCatalogue }: CoachAppPr
 
   return (
     <div className="coach-shell notranslate" translate="no" data-coach-locale={locale}>
-      <header className="coach-header">
-        <div className="bar">
-          <a
-            href="#hero"
-            onClick={(e) => {
-              e.preventDefault();
-              setShowResult(false);
-              setStep(0);
-            }}
-            className="logo"
-            aria-label={t('NutriFit Coach, retour à l’accueil')}
-          >
-            <span className="brand-logo">
-              <img src="/coach/assets/nutrifit-logo.png" alt="NutriFit" />
-            </span>
-            <small>COACH</small>
-          </a>
-          <div className="header-tools">
-            <span className="badge">{t('Guide nutrition')}</span>
-            <nav className="language-switch" id="languageSwitch" aria-label={t('Choisir la langue')}>
-              {(['fr', 'en', 'de', 'it'] as CoachLocale[]).map((code) => (
-                <button
-                  key={code}
-                  type="button"
-                  lang={code}
-                  aria-current={locale === code ? 'page' : undefined}
-                  onClick={() => handleLanguageSwitch(code)}
-                >
-                  {code.toUpperCase()}
-                </button>
-              ))}
-            </nav>
-          </div>
-        </div>
-      </header>
-
-      <main className="coach-main">
+      <div className="coach-main">
         {paidNotice && (
           <div className="panel" style={{ marginBottom: 16, borderColor: '#27e5a7', background: '#11221d' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
@@ -2152,7 +2113,7 @@ export default function CoachApp({ initialLocale, initialCatalogue }: CoachAppPr
             </p>
           </details>
         </section>
-      </main>
+      </div>
     </div>
   );
 }
