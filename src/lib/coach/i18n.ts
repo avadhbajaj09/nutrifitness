@@ -1359,6 +1359,11 @@ const COACH_EXTRA_I18N: Record<Exclude<CoachLocale, "fr">, Record<string, string
     "Mes bilans hebdomadaires": "My weekly check-ins",
     "Enregistrer ce bilan": "Save check-in",
     "Accompagnement de A à Z": "End-to-end support",
+    "Paiement sécurisé Stripe": "Secure Stripe Checkout",
+    "Carte · Apple Pay · TWINT": "Card · Apple Pay · TWINT",
+    "Carte · Apple Pay · Google Pay": "Card · Apple Pay · Google Pay",
+    "Sans engagement · Résiliable à tout moment": "No lock-in · Cancel anytime",
+    "Accès instantané · PDF 30 jours": "Instant access · 30-day PDF",
   },
   de: {
     "Lun": "Mo",
@@ -1412,6 +1417,11 @@ const COACH_EXTRA_I18N: Record<Exclude<CoachLocale, "fr">, Record<string, string
     "Mes bilans hebdomadaires": "Meine Wochen-Check-ins",
     "Enregistrer ce bilan": "Check-in speichern",
     "Accompagnement de A à Z": "Rundum-Betreuung",
+    "Paiement sécurisé Stripe": "Sichere Stripe-Zahlung",
+    "Carte · Apple Pay · TWINT": "Karte · Apple Pay · TWINT",
+    "Carte · Apple Pay · Google Pay": "Karte · Apple Pay · Google Pay",
+    "Sans engagement · Résiliable à tout moment": "Keine Bindung · Jederzeit kündbar",
+    "Accès instantané · PDF 30 jours": "Sofortiger Zugang · 30-Tage-PDF",
   },
   it: {
     "Lun": "Lun",
@@ -1465,6 +1475,11 @@ const COACH_EXTRA_I18N: Record<Exclude<CoachLocale, "fr">, Record<string, string
     "Mes bilans hebdomadaires": "I miei check-in settimanali",
     "Enregistrer ce bilan": "Salva check-in",
     "Accompagnement de A à Z": "Supporto completo",
+    "Paiement sécurisé Stripe": "Pagamento sicuro Stripe",
+    "Carte · Apple Pay · TWINT": "Carta · Apple Pay · TWINT",
+    "Carte · Apple Pay · Google Pay": "Carta · Apple Pay · Google Pay",
+    "Sans engagement · Résiliable à tout moment": "Nessun vincolo · Disdici quando vuoi",
+    "Accès instantané · PDF 30 jours": "Accesso immediato · PDF 30 giorni",
   },
 };
 

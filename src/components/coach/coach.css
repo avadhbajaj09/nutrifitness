@@ -479,15 +479,130 @@
 }
 
 .coach-shell .cal-fields input,
-.coach-shell .cal-fields select {
+.coach-shell .cal-fields select,
+.coach-shell .coach-form-grid input,
+.coach-shell .coach-form-grid select,
+.coach-shell .coach-field input,
+.coach-shell .coach-field select,
+.coach-shell .coach-field textarea {
   width: 100%;
-  padding: 11px 10px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  padding: 12px 14px;
+  border: 1px solid #2e403d;
+  border-radius: 11px;
   min-height: 46px;
-  background: #101719;
+  background: #0c1214;
   color: var(--ink);
-  font-size: 16px;
+  font-size: 15px;
+  line-height: 1.4;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+
+.coach-shell .cal-fields input:focus,
+.coach-shell .cal-fields select:focus,
+.coach-shell .coach-form-grid input:focus,
+.coach-shell .coach-form-grid select:focus,
+.coach-shell .coach-field textarea:focus {
+  outline: none;
+  border-color: var(--green);
+  background: #0f1819;
+  box-shadow: 0 0 0 3px #27e5a722;
+}
+
+.coach-shell select option {
+  background: #101719;
+  color: #f3f5f5;
+}
+
+.coach-shell .coach-form-card {
+  margin-top: 20px;
+  padding: 24px;
+  border: 1px solid #357661;
+  border-radius: 18px;
+  background: linear-gradient(155deg, #132320 0%, #0e1416 65%);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.35);
+}
+
+.coach-shell .coach-form-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #243834;
+}
+
+.coach-shell .coach-form-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.coach-shell .coach-form-badges span {
+  font-size: 12px;
+  font-weight: 650;
+  color: #bcebd9;
+  background: #132a24;
+  border: 1px solid #2c5c4d;
+  border-radius: 999px;
+  padding: 5px 11px;
+}
+
+.coach-shell .coach-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+  margin-top: 16px;
+}
+
+.coach-shell .coach-form-grid label,
+.coach-shell .coach-field {
+  font-size: 13px;
+  font-weight: 650;
+  color: #d6e4e0;
+  display: grid;
+  gap: 7px;
+  align-content: start;
+}
+
+.coach-shell .coach-form-grid input::placeholder,
+.coach-shell .coach-field textarea::placeholder {
+  color: #6b7c79;
+}
+
+.coach-shell .coach-consent-box {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 18px 0 14px;
+  padding: 13px 15px;
+  border-radius: 12px;
+  background: #0d1617;
+  border: 1px solid #263835;
+  color: #cbd8d5;
+  font-size: 13.5px;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.coach-shell .coach-consent-box input {
+  accent-color: var(--green);
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  margin-top: 2px;
+  flex: none;
+}
+
+.coach-shell .coach-trust-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--muted);
 }
 
 .coach-shell .cal-activity {
@@ -893,6 +1008,12 @@
   }
   .coach-shell .cal-fields {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .coach-shell .coach-form-grid {
+    grid-template-columns: 1fr;
+  }
+  .coach-shell .coach-form-card {
+    padding: 16px;
   }
   .coach-shell .cal-activity {
     grid-column: 1 / -1;

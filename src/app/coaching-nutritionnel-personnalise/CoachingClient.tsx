@@ -405,10 +405,10 @@ export default function CoachingClient() {
                   onChange={(e) => setFormData({ ...formData, goal: e.target.value })}
                   className="w-full px-4 py-3 bg-black/40 border border-white/10 rounded-xl text-white focus:border-[#F80404] focus:outline-none transition-colors cursor-pointer"
                 >
-                  <option value="perte-de-poids">Perte de Poids & Sèche Musculaire</option>
-                  <option value="prise-de-masse">Prise de Masse & Hypertrophie</option>
-                  <option value="performance">Performance Sportive & Force</option>
-                  <option value="sante-vitalite">Santé, Vitalité & Rééquilibrage</option>
+                  <option className="bg-[#141414] text-white" value="perte-de-poids">Perte de Poids &amp; Sèche Musculaire</option>
+                  <option className="bg-[#141414] text-white" value="prise-de-masse">Prise de Masse &amp; Hypertrophie</option>
+                  <option className="bg-[#141414] text-white" value="performance">Performance Sportive &amp; Force</option>
+                  <option className="bg-[#141414] text-white" value="sante-vitalite">Santé, Vitalité &amp; Rééquilibrage</option>
                 </select>
               </div>
             </div>

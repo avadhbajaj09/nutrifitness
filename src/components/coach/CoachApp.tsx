@@ -884,7 +884,9 @@ export default function CoachApp({ initialLocale, initialCatalogue }: CoachAppPr
                     <button
                       key={w}
                       type="button"
-                      className={portalWeek === w ? 'active' : ''}
+                      className="tab"
+                      role="tab"
+                      aria-selected={portalWeek === w}
                       onClick={() => {
                         setPortalWeek(w);
                         const existing = activeEntitlement.checkins.find((c) => c.week_number === w);
@@ -897,7 +899,7 @@ export default function CoachApp({ initialLocale, initialCatalogue }: CoachAppPr
                     </button>
                   ))}
                 </div>
-                <div className="calc-grid" style={{ marginTop: 10 }}>
+                <div className="coach-form-grid" style={{ marginTop: 12 }}>
                   <label>
                     Adhésion (1–10)
                     <input type="number" min={1} max={10} value={portalAdherence} onChange={(e) => setPortalAdherence(Number(e.target.value))} />
@@ -907,13 +909,13 @@ export default function CoachApp({ initialLocale, initialCatalogue }: CoachAppPr
                     <input type="number" min={1} max={10} value={portalEnergy} onChange={(e) => setPortalEnergy(Number(e.target.value))} />
                   </label>
                 </div>
-                <label style={{ display: 'grid', gap: 6, marginTop: 10, fontSize: 13 }}>
+                <label className="coach-field" style={{ marginTop: 14 }}>
                   Notes hebdomadaires
                   <textarea
                     rows={3}
                     value={portalNotes}
                     onChange={(e) => setPortalNotes(e.target.value)}
-                    style={{ background: '#0e1415', color: '#f3f5f6', border: '1px solid #2a3a37', borderRadius: 10, padding: 10 }}
+                    placeholder="Comment s'est passée ta semaine (sommeil, faim, séances, énergie) ?"
                   />
                 </label>
                 {(() => {
@@ -1065,6 +1067,7 @@ export default function CoachApp({ initialLocale, initialCatalogue }: CoachAppPr
                   onClick={() => {
                     setCheckoutPlan('premium_30d');
                     setCheckoutError('');
+                    setTimeout(() => document.getElementById('coachCheckoutForm')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
                   }}
                 >
                   {t('Payer 39 CHF · Carte / TWINT →')}
@@ -1091,6 +1094,7 @@ export default function CoachApp({ initialLocale, initialCatalogue }: CoachAppPr
                   onClick={() => {
                     setCheckoutPlan('coaching_monthly');
                     setCheckoutError('');
+                    setTimeout(() => document.getElementById('coachCheckoutForm')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
                   }}
                 >
                   {t('S’abonner 99 CHF / mois · Carte →')}
@@ -1100,23 +1104,42 @@ export default function CoachApp({ initialLocale, initialCatalogue }: CoachAppPr
 
             {checkoutPlan && (
               <form
+                id="coachCheckoutForm"
                 onSubmit={handleStartStripeCheckout}
-                className="panel"
-                style={{ marginTop: 18, borderColor: '#27e5a7', background: '#111b19' }}
+                className="coach-form-card"
               >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
-                  <h3 style={{ margin: 0, color: '#27e5a7' }}>
-                    {checkoutPlan === 'coaching_monthly'
-                      ? `${t('Coaching individuel')} · 99 CHF / ${locale === 'en' ? 'month' : locale === 'de' ? 'Monat' : locale === 'it' ? 'mese' : 'mois'}`
-                      : `Premium · 39 CHF`}
-                  </h3>
-                  <button type="button" className="secondary" style={{ minHeight: 34, padding: '6px 12px' }} onClick={() => setCheckoutPlan(null)}>
+                <div className="coach-form-header">
+                  <div>
+                    <div className="eyebrow">{t('Paiement sécurisé Stripe')}</div>
+                    <h3 style={{ margin: '4px 0 0', fontSize: 22, color: '#fff' }}>
+                      {checkoutPlan === 'coaching_monthly'
+                        ? `${t('Coaching individuel')} · 99 CHF / ${locale === 'en' ? 'month' : locale === 'de' ? 'Monat' : locale === 'it' ? 'mese' : 'mois'}`
+                        : `Premium · 39 CHF`}
+                    </h3>
+                    <div className="coach-form-badges">
+                      <span>{t(goal === 'muscle' ? 'Prise de muscle' : goal === 'weight' ? 'Perte de poids' : 'Maintien du poids')}</span>
+                      <span>{t(diet === 'classic' ? 'Classique' : diet === 'veg' ? 'Végétarien' : 'Végétal')}</span>
+                      <span>
+                        {checkoutPlan === 'coaching_monthly'
+                          ? t('Sans engagement · Résiliable à tout moment')
+                          : t('Accès instantané · PDF 30 jours')}
+                      </span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className="secondary"
+                    aria-label="Fermer"
+                    style={{ minHeight: 38, minWidth: 38, padding: '6px 12px' }}
+                    onClick={() => setCheckoutPlan(null)}
+                  >
                     ×
                   </button>
                 </div>
-                <div className="calc-grid" style={{ marginTop: 12 }}>
+
+                <div className="coach-form-grid">
                   <label>
-                    {t('Nom complet')}
+                    {t('Nom complet')} *
                     <input
                       type="text"
                       required
@@ -1127,7 +1150,7 @@ export default function CoachApp({ initialLocale, initialCatalogue }: CoachAppPr
                     />
                   </label>
                   <label>
-                    {t('E-mail pour recevoir ton accès')}
+                    {t('E-mail pour recevoir ton accès')} *
                     <input
                       type="email"
                       required
@@ -1151,10 +1174,12 @@ export default function CoachApp({ initialLocale, initialCatalogue }: CoachAppPr
                       maxLength={300}
                       value={checkoutExcluded}
                       onChange={(e) => setCheckoutExcluded(e.target.value)}
+                      placeholder="Ex : sans arachides, sans lactose"
                     />
                   </label>
                 </div>
-                <label className="check" style={{ marginTop: 12 }}>
+
+                <label className="coach-consent-box">
                   <input
                     type="checkbox"
                     checked={checkoutConsent}
@@ -1162,14 +1187,25 @@ export default function CoachApp({ initialLocale, initialCatalogue }: CoachAppPr
                   />
                   <span>{t('J’accepte les CGV et le traitement de mes préférences pour générer mon programme NutriFit.')}</span>
                 </label>
-                {checkoutError && <p className="error" role="alert">{checkoutError}</p>}
-                <button type="submit" className="primary" disabled={checkoutLoading} style={{ marginTop: 10 }}>
+
+                {checkoutError && <p className="error" role="alert" style={{ marginBottom: 10 }}>{checkoutError}</p>}
+
+                <button type="submit" className="primary" disabled={checkoutLoading} style={{ width: '100%' }}>
                   {checkoutLoading
                     ? t('Redirection vers Stripe...')
                     : checkoutPlan === 'coaching_monthly'
                     ? t('S’abonner 99 CHF / mois · Carte →')
                     : t('Payer 39 CHF · Carte / TWINT →')}
                 </button>
+
+                <div className="coach-trust-bar">
+                  <span>🔒 SSL · {t('Paiement sécurisé Stripe')}</span>
+                  <span>
+                    {checkoutPlan === 'coaching_monthly'
+                      ? t('Carte · Apple Pay · Google Pay')
+                      : t('Carte · Apple Pay · TWINT')}
+                  </span>
+                </div>
               </form>
             )}
           </section>
