@@ -17,6 +17,10 @@ const PRIVATE_DISALLOWS = [
   '/teamomar/',
   '/*?orderby=',
   '/*?filter_',
+  '/*?add-to-cart=',
+  '/*?sort=',
+  '/*?goal=',
+  '/*?cat=',
 ];
 
 const AI_USER_AGENTS = [

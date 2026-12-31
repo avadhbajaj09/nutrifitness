@@ -171,6 +171,8 @@ export default async function sitemap({ id }: { id: string }): Promise<Entry[]> 
     default: 
       rawEntries = [
         '', 
+        '/en/',
+        '/de/',
         '/boutique/', 
         '/categorie/',
         '/blog/',

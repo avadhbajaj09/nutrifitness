@@ -217,36 +217,36 @@ old_path,new_path,type,note
 /author/infonutrifitness-ch/,/a-propos/,fallback,author archive
 /marque/applied-nutrition/,/marque/applied-nutrition/,check,Do NOT redirect. Must be 200 on new site (Batch 4). If 404 set new_path=/marques/ and type=fallback
 /marque/beebad/,/marque/beebad/,check,Do NOT redirect. Must be 200 on new site (Batch 4). If 404 set new_path=/marques/ and type=fallback
-/marque/big/,/marque/bigs/,exact,Brand mapped per instructions
+/marque/big/,/marque/bigman/,exact,Fixed broken /marque/bigs/ target
 /marque/bigman/,/marque/bigman/,check,Do NOT redirect. Must be 200 on new site (Batch 4). If 404 set new_path=/marques/ and type=fallback
-/marque/bigs-supplements/,/marque/bigs/,exact,Brand mapped per instructions
+/marque/bigs-supplements/,/marque/bigman/,exact,Fixed broken /marque/bigs/ target
 /marque/bio-pour-tous/,/marque/bio-pour-tous/,check,Do NOT redirect. Must be 200 on new site (Batch 4). If 404 set new_path=/marques/ and type=fallback
 /marque/bioyos/,/marque/bioyos/,check,Do NOT redirect. Must be 200 on new site (Batch 4). If 404 set new_path=/marques/ and type=fallback
 /marque/bodyattack/,/marque/bodyattack/,check,Do NOT redirect. Must be 200 on new site (Batch 4). If 404 set new_path=/marques/ and type=fallback
 /marque/dirty-squads/,/marque/dirty-squads/,check,Do NOT redirect. Must be 200 on new site (Batch 4). If 404 set new_path=/marques/ and type=fallback
-/marque/dymatize/,/marque/dymatize/,check,Do NOT redirect. Must be 200 on new site (Batch 4). If 404 set new_path=/marques/ and type=fallback
+/marque/dymatize/,/marques/,fallback,Retired brand redirected to /marques/
 /marque/eurovo/,/marque/eurovo/,check,Do NOT redirect. Must be 200 on new site (Batch 4). If 404 set new_path=/marques/ and type=fallback
 /marque/ghost/,/marque/ghost/,check,Do NOT redirect. Must be 200 on new site (Batch 4). If 404 set new_path=/marques/ and type=fallback
 /marque/ingredients/,/marques/,fallback,Brand mapped per instructions
 /marque/marvelous/,/marque/marvelous/,check,Do NOT redirect. Must be 200 on new site (Batch 4). If 404 set new_path=/marques/ and type=fallback
-/marque/moose-muscle/,/marque/moose-muscle/,check,Do NOT redirect. Must be 200 on new site (Batch 4). If 404 set new_path=/marques/ and type=fallback
+/marque/moose-muscle/,/marques/,fallback,Retired brand redirected to /marques/
 /marque/more/,/marque/more/,check,Do NOT redirect. Must be 200 on new site (Batch 4). If 404 set new_path=/marques/ and type=fallback
 /marque/nutrifit/,/marque/nutrifitness/,exact,Brand mapped per instructions
 /marque/nutry/,/marques/,fallback,Brand mapped per instructions
 /marque/optimum-nutrition/,/marque/optimum-nutrition/,check,Do NOT redirect. Must be 200 on new site (Batch 4). If 404 set new_path=/marques/ and type=fallback
 /marque/ozer/,/marques/,fallback,Brand mapped per instructions
-/marque/per4m/,/marque/per4m/,check,Do NOT redirect. Must be 200 on new site (Batch 4). If 404 set new_path=/marques/ and type=fallback
+/marque/per4m/,/marques/,fallback,Retired brand redirected to /marques/
 /marque/powerfood/,/marque/powerfood/,check,Do NOT redirect. Must be 200 on new site (Batch 4). If 404 set new_path=/marques/ and type=fallback
 /marque/pronutrition-it/,/marque/pronutrition/,exact,Brand mapped per instructions
 /marque/shilajit/,/marque/shilajit/,check,Do NOT redirect. Must be 200 on new site (Batch 4). If 404 set new_path=/marques/ and type=fallback
 /marque/weider/,/marques/,fallback,Brand mapped per instructions
-/brand/per4m/,/marque/per4m/,exact,Old /brand/ pattern pointing to clean /marque/<slug>/
+/brand/per4m/,/marques/,fallback,Retired brand redirected to /marques/
 /brand/bioyos/,/marque/bioyos/,exact,Old /brand/ pattern pointing to clean /marque/<slug>/
 /brand/powerfood/,/marque/powerfood/,exact,Old /brand/ pattern pointing to clean /marque/<slug>/
 /brand/shilajit/,/marque/shilajit/,exact,Old /brand/ pattern pointing to clean /marque/<slug>/
 /brand/nutrifit/,/marque/nutrifitness/,exact,Old /brand/ pattern pointing to clean /marque/<slug>/
-/brand/big/,/marque/bigs/,exact,Old /brand/ pattern pointing to clean /marque/<slug>/
-/brand/moose-muscle/,/marque/moose-muscle/,exact,Old /brand/ pattern pointing to clean /marque/<slug>/
+/brand/big/,/marque/bigman/,exact,Fixed broken /marque/bigs/ target
+/brand/moose-muscle/,/marques/,fallback,Retired brand redirected to /marques/
 /brand/eurovo/,/marque/eurovo/,exact,Old /brand/ pattern pointing to clean /marque/<slug>/
 /brand/bigman/,/marque/bigman/,exact,Old /brand/ pattern pointing to clean /marque/<slug>/
 /brand/dirty-squads/,/marque/dirty-squads/,exact,Old /brand/ pattern pointing to clean /marque/<slug>/

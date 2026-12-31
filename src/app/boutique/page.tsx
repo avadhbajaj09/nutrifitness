@@ -12,11 +12,24 @@ interface BoutiquePageProps {
     q?: string;
     orderby?: string;
     page?: string;
+    cat?: string;
+    goal?: string;
+    sort?: string;
   };
 }
 
 export async function generateMetadata({ searchParams }: BoutiquePageProps): Promise<Metadata> {
   const brandQuery = (searchParams?.brand || '').trim().toLowerCase();
+  const hasFilterParams = Boolean(
+    searchParams?.brand ||
+    searchParams?.q ||
+    searchParams?.orderby ||
+    searchParams?.page ||
+    searchParams?.cat ||
+    searchParams?.goal ||
+    searchParams?.sort
+  );
+
   const matchedBrand = brandQuery
     ? ALL_BRANDS.find(
         (b) =>
@@ -32,13 +45,13 @@ export async function generateMetadata({ searchParams }: BoutiquePageProps): Pro
 
   const title = formatMetaTitle(
     matchedBrand
-      ? `${matchedBrand.displayName} Suisse | NutriFitness.ch`
-      : 'Boutique Nutrition Sportive & Protéines Suisse | NutriFitness.ch'
+      ? `${matchedBrand.displayName} Suisse & Europe | NutriFitness.ch`
+      : 'Boutique Nutrition Sportive, Whey & Créatine | Suisse & Europe — NutriFitness.ch'
   );
   const description = formatMetaDescription(
     matchedBrand
-      ? `Tous les produits ${matchedBrand.displayName} en stock en Suisse chez NutriFitness Genève. Livraison 1-2 jours ou retrait Rue des Pâquis.`
-      : 'Tous nos compléments alimentaires et protéines en stock en Suisse. Whey isolate, créatine, pré-workouts. Livraison 1-2 jours ou retrait Genève.'
+      ? `Tous les produits ${matchedBrand.displayName} en stock Suisse & Europe chez NutriFitness. Expédition rapide sans frais de douane ou retrait 2h à Genève.`
+      : 'Achetez vos protéines whey isolate, créatine Creapure®, pré-workouts ABE & Ghost, et vitamines. Stock Suisse (1-2j) & Europe (2-4j) sans frais de douane.'
   );
 
   return {
@@ -46,13 +59,24 @@ export async function generateMetadata({ searchParams }: BoutiquePageProps): Pro
     description,
     alternates: {
       canonical,
+      languages: {
+        'fr-CH': canonical,
+        'fr-FR': canonical,
+        'fr-BE': canonical,
+        'fr-LU': canonical,
+        'x-default': canonical,
+      },
     },
+    robots: hasFilterParams
+      ? { index: false, follow: true }
+      : { index: true, follow: true },
     openGraph: {
       title,
       description,
       url: canonical,
       siteName: 'NutriFitness.ch',
       locale: 'fr_CH',
+      alternateLocale: ['fr_FR', 'fr_BE'],
       type: 'website',
       images: [matchedBrand?.logo || 'https://nutrifitness.ch/images/brand/logo.png'],
     },
