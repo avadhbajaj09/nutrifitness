@@ -62,6 +62,13 @@ export function getRedirects() {
     { source: '/alimentation-nutrition-sportive:slug*', destination: '/boutique-geneve/', permanent: true },
     // Legacy dietary supplements local pages (excluding /complements-alimentaires-geneve/) -> /boutique-geneve/
     { source: '/complements-alimentaires-:slug((?!geneve).*)', destination: '/boutique-geneve/', permanent: true },
+    // Legacy WooCommerce /shop/*.html URLs -> /boutique/
+    { source: '/shop/:path*', destination: '/boutique/', permanent: true },
+    // Legacy Swiss city boutique URLs (e.g. /boutique-de-nutrition-sportive-meyrin) -> /boutique-geneve/
+    { source: '/boutique-de-nutrition-sportive-:slug*', destination: '/boutique-geneve/', permanent: true },
+    // Fix broken /marque/bigs/ redirect target -> /marque/bigman/
+    { source: '/marque/bigs', destination: '/marque/bigman/', permanent: true },
+    { source: '/marque/bigs/', destination: '/marque/bigman/', permanent: true },
     // Bare product directory route
     { source: '/produit', destination: '/boutique/', permanent: true },
     { source: '/produit/', destination: '/boutique/', permanent: true },

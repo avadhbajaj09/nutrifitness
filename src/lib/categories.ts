@@ -39,10 +39,10 @@ export const CATEGORIES_DATA: CategoryData[] = [
     image: '/images/categories/categorie-proteines.png',
     slug: 'proteines',
     name: 'Protéines & Whey',
-    h1: "Whey, isolate et protéines en poudre en Suisse",
-    metaTitle: "Whey et protéines en poudre en Suisse",
-    metaDescription: "Achetez votre whey ou protéine végétale en Suisse. Comparez les formats, ingrédients et prix chez NutriFitness Genève.",
-    targetKeywords: ["whey protéine Suisse","protéine en poudre Suisse","whey isolate Suisse","acheter whey Genève"],
+    h1: "Whey Isolate CFM, Concentrée & Protéines en Poudre (Suisse & Europe)",
+    metaTitle: "Acheter Whey Isolate & Protéines en Poudre | Livraison Suisse & Europe",
+    metaDescription: "Comparez nos Whey Isolate CFM 90% sans lactose, Whey Grass-Fed et protéines végétales. Stock Suisse (1-2j) & Europe (sans frais de douane) au meilleur prix.",
+    targetKeywords: ["whey isolate","acheter whey europe","whey proteine","whey protéine Suisse","protéine en poudre"],
     subcategories: ['Whey concentrée', 'Whey isolate', 'Protéines végétales', 'Protéines clear', 'Autres sources (œuf, bœuf)'],
     intro: [
       "Les protéines en poudre sont des compléments alimentaires qui permettent d'augmenter facilement l'apport en protéines de la journée. Elles s'ajoutent à l'alimentation : elles ne la remplacent pas. Chez NutriFitness Suisse, vous trouvez des whey concentrées et isolates, des protéines végétales et d'autres sources comme les protéines clear, à comparer selon votre objectif, votre budget et votre confort digestif.",
@@ -190,10 +190,10 @@ export const CATEGORIES_DATA: CategoryData[] = [
     image: '/images/categories/categorie-creatine.png',
     slug: 'creatine',
     name: 'Créatine Monohydrate',
-    h1: "Créatine monohydrate en Suisse : poudres et formats",
-    metaTitle: "Créatine monohydrate en Suisse",
-    metaDescription: "Comparez les créatines monohydrates, formats et compositions chez NutriFitness. Achat en ligne en Suisse et boutique à Genève.",
-    targetKeywords: ["creatine","créatine monohydrate","acheter créatine Suisse","créatine Genève"],
+    h1: "Créatine Monohydrate & Creapure® 99.99% (Suisse & Europe)",
+    metaTitle: "Acheter Créatine Monohydrate & Creapure® Pure | Livraison CH & Europe",
+    metaDescription: "Créatine monohydrate micronisée 200 Mesh et label allemand Creapure® 99.99% dès 9.90 CHF. Expédition rapide Suisse & Europe sans frais de douane.",
+    targetKeywords: ["creatine","creatine monohydrate","creatine creapure","acheter creatine","créatine monohydrate Suisse"],
     subcategories: ['Créatine Monohydrate 100%', 'Label Creapure® Allemand', 'Poudres Micronisées 200 Mesh', 'Gélules & Tablettes'],
     intro: [
       "La créatine est la molécule ergogène la plus rigoureusement documentée au monde dans le domaine de la science sportive (+ de 500 études cliniques). Elle optimise la resynthèse de l'adénosine triphosphate (ATP) lors des efforts anaérobies explosifs, décuplant la force maximale, le nombre de répétitions et la volumisation cellulaire intramusculaire.",
@@ -311,10 +311,10 @@ export const CATEGORIES_DATA: CategoryData[] = [
     image: '/images/categories/categorie-pre-workout-energie.png',
     slug: 'pre-workout-energie',
     name: 'Pré-Workout & Énergie',
-    h1: "Pré-workout en Suisse : avec ou sans stimulants",
-    metaTitle: "Pré-workout avec ou sans stimulants en Suisse",
-    metaDescription: "Comparez les pré-workouts avec caféine ou sans stimulants. Consultez les ingrédients, avertissements et formats avant votre achat en Suisse.",
-    targetKeywords: ["pre workout sans stim","pré-workout Suisse","pre workout sans stimulants","booster Genève"],
+    h1: "Pré-Workout & Boosters (ABE, Ghost, Sans Stimulants) — Suisse & Europe",
+    metaTitle: "Acheter Pré-Workout ABE, Ghost & Sans Stim | Livraison Suisse & Europe",
+    metaDescription: "Boosters pré-workout ABE, Ghost Legend et formules pump sans caféine. Stock en Suisse & Europe, livraison express sans frais de douane.",
+    targetKeywords: ["pre workout","pre workout sans stim","abe pre workout","ghost pre workout","pré-workout Europe"],
     subcategories: ['Pré-Workouts Stimulants (Caféine + Nootropiques)', 'Boosters Pump Sans Caféine', 'Caféine Pure en Gélules & Comprimés', 'Boissons Énergisantes RTD'],
     intro: [
       "Un pré-workout est un complexe conçu pour maximiser l'intensité de vos entraînements : vigilance nerveuse, focus mental, résistance à l'effort et vasodilatation musculaire (« congestion »). Il s'ingère généralement 20 à 30 minutes avant de débuter l'échauffement.",
@@ -410,10 +410,10 @@ export const CATEGORIES_DATA: CategoryData[] = [
     image: '/images/categories/categorie-vitamines-mineraux.png',
     slug: 'vitamines-mineraux',
     name: 'Vitamines & Minéraux',
-    h1: "Vitamines et minéraux : magnésium, calcium et zinc",
-    metaTitle: "Vitamines, magnésium et calcium en Suisse",
-    metaDescription: "Comparez magnésium bisglycinate, calcium, zinc et vitamines. Consultez les compositions, formats et prix en Suisse chez NutriFitness.",
-    targetKeywords: ["magnésium bisglycinate Suisse","calcium complément alimentaire","vitamines Suisse","compléments alimentaires Suisse"],
+    h1: "Vitamines & Minéraux : Magnésium Bisglycinate, Zinc, D3+K2 (Suisse & Europe)",
+    metaTitle: "Acheter Magnésium Bisglycinate, Zinc & Vitamines | Suisse & Europe",
+    metaDescription: "Magnésium et zinc bisglycinates chélatés haute biodisponibilité, Vitamine D3+K2, Oméga-3 et collagène Peptan®. Livraison rapide Suisse & Europe sans douane.",
+    targetKeywords: ["magnesium bisglycinate","magnésium bisglycinate Suisse","zinc bisglycinate","vitamines sport","compléments alimentaires Europe"],
     subcategories: ['Magnésium Bisglycinate Chélaté', 'Zinc & Formules ZMA', 'Vitamine D3 + K2 MK7', 'Vitamine C & Antioxydants', 'Oméga 3 Haute Concentration', 'Collagène Peptides'],
     intro: [
       "Les micronutriments orchestrent des milliers de cascades enzymatiques quotidiennes : contraction musculaire, synthèse hormonale, métabolisme énergétique et défense immunitaire. Les entraînements répétés augmentent significativement les déperditions et les besoins.",
@@ -716,9 +716,15 @@ export function getCategoryBySlug(slug: string): CategoryData | undefined {
 export function getCanonicalCategorySlug(slug?: string, productName?: string): string {
   const pName = (productName || '').toLowerCase();
   
-  // Specific keyword overrides based on product identity
+  // Specific keyword overrides based on product identity (prevents vitamins/minerals leaking into proteins)
   if (pName.includes('creatine') || pName.includes('créatine') || pName.includes('creapure')) {
     return 'creatine';
+  }
+  if (pName.includes('magnésium') || pName.includes('magnesium') || pName.includes('zinc') || pName.includes('vitamine') || pName.includes('vitamin') || pName.includes('omega') || pName.includes('oméga') || pName.includes('fer liposomal')) {
+    return 'vitamines-mineraux';
+  }
+  if (pName.includes('ashwagandha') || pName.includes('berbérine') || pName.includes('berberine') || pName.includes('bromélaïne') || pName.includes('bromelaine') || pName.includes('glycine') || pName.includes('shilajit')) {
+    return 'bien-etre-sommeil-digestion';
   }
 
   if (!slug) return 'proteines';
