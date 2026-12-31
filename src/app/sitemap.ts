@@ -2,6 +2,7 @@ import { getAllBlogPosts } from '@/lib/blog';
 import { PRODUCTS } from '@/lib/catalog';
 import { CATEGORIES_DATA } from '@/lib/categories';
 import { getIndexableBrands } from '@/lib/brands';
+import { SELECTION_LANDING_PAGES } from '@/lib/landingPages';
 import { getAdminSupabase } from '@/lib/supabase';
 import { getHiddenProductSlugs } from '@/lib/hiddenProducts';
 // @ts-ignore - redirects.mjs is an ES module
@@ -200,12 +201,13 @@ export default async function sitemap({ id }: { id: string }): Promise<Entry[]> 
         '/cgv/',
         '/protection-donnees/',
         '/retours/',
-        '/cookies/'
+        '/cookies/',
+        ...SELECTION_LANDING_PAGES.map(s => `/selection/${s.slug}/`)
       ].map(p => ({ 
         url: `${SITE}${p}/`.replace(/\/\/$/, '/'), 
         lastModified: STATIC_PAGES_LASTMOD, 
         changeFrequency: 'weekly' as const, 
-        priority: p === '' ? 1.0 : (p.startsWith('/cgv') || p.startsWith('/mentions') || p.startsWith('/protection') || p.startsWith('/retours') || p.startsWith('/cookies')) ? 0.5 : 0.8 
+        priority: p === '' ? 1.0 : p.startsWith('/selection/') ? 0.85 : (p.startsWith('/cgv') || p.startsWith('/mentions') || p.startsWith('/protection') || p.startsWith('/retours') || p.startsWith('/cookies')) ? 0.5 : 0.8 
       }));
       break;
   }
