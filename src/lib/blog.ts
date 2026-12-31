@@ -1,3 +1,5 @@
+import { BLOG_POSTS_2027 } from './blog2027';
+
 export interface BlogFaq {
   question: string;
   answer: string;
@@ -54,6 +56,7 @@ export interface BlogPost {
 }
 
 export const BLOG_POSTS: BlogPost[] = [
+  ...BLOG_POSTS_2027,
   {
     id: 1,
     slug: 'creatine-quand-comment-la-prendre',
