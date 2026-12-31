@@ -3,6 +3,23 @@ export interface BrandFaq {
   a: string;
 }
 
+export interface BrandHighlight {
+  title: string;
+  detail: string;
+}
+
+export interface BrandComparisonRow {
+  product: string;
+  goal: string;
+  keySpec: string;
+  bestFor: string;
+}
+
+export interface BrandBuyingTip {
+  title: string;
+  text: string;
+}
+
 export interface BrandInfo {
   name: string;
   displayName: string;
@@ -11,10 +28,17 @@ export interface BrandInfo {
   logo: string;
   featured?: boolean;
   indexable: boolean;
+  isFlagshipLanding?: boolean;
+  originCountry?: string;
+  tagline?: string;
+  targetKeywords?: string[];
   h1: string;
   metaTitle: string;
   metaDescription: string;
   intro: string;
+  highlights?: BrandHighlight[];
+  comparisonRows?: BrandComparisonRow[];
+  buyingTips?: BrandBuyingTip[];
   relevantCategories: { name: string; href: string }[];
   relevantGuides: { title: string; href: string }[];
   faqs: BrandFaq[];
@@ -29,10 +53,81 @@ export const ALL_BRANDS: BrandInfo[] = [
     logo: '/images/brands/logo-marvelous-nutrition.png',
     featured: true,
     indexable: true,
-    h1: 'Marvelous Nutrition en Suisse | NutriFitness',
-    metaTitle: 'Marvelous Nutrition Suisse : Protéines, Créatine & Pré-Workout',
-    metaDescription: 'Achetez Marvelous Nutrition en Suisse chez NutriFitness Genève. Whey isolate, créatine 200 mesh, pré-workout et vitamines. Stock suisse, livraison 1-2 jours & Click & Collect.',
-    intro: "Marvelous Nutrition est l'une des marques phares distribuées chez NutriFitness en Suisse, reconnue pour ses formulations pures destinées aux athlètes de force et de fitness. Dans notre boutique à Genève et sur notre catalogue en ligne, nous proposons un éventail complet de ses créations de haute technicité : protéines whey isolate, poudres de créatine micronisée 200 mesh, complexes pré-workout explosifs, acides aminés glutamine et citrulline, ainsi que des vitamines D3 K2 et minéraux bisglycinates de qualité pharmaceutique. Chaque produit répond strictement aux exigences sanitaires suisses de l'OSAV. Avec des dizaines de références disponibles, Marvelous incarne l'alliance de la traçabilité et de la performance. Tous les lots sont stockés directement dans nos locaux genevois au 34 Rue des Pâquis pour un retrait immédiat en Click & Collect ou une livraison express en 1 à 2 jours partout en Suisse.",
+    isFlagshipLanding: true,
+    originCountry: 'Portugal (UE)',
+    tagline: 'Formules européennes haute pureté — Whey Isolate, El Toro Beef Protein, Créatine 200 Mesh & Kyowa Quality®.',
+    targetKeywords: [
+      'marvelous nutrition',
+      'marvelous protein',
+      'marvelous creatine',
+      'marvelous whey protein',
+      'marvelous pre workout',
+      'acheter marvelous nutrition europe'
+    ],
+    h1: 'Marvelous Nutrition : Whey, Créatine & Pré-Workout (Suisse & Europe)',
+    metaTitle: 'Acheter Marvelous Nutrition | Whey, Créatine & Pré-Workout (CH & Europe)',
+    metaDescription: 'Commandez Marvelous Nutrition au meilleur prix en Suisse et en Europe : Whey Isolate, El Toro Beef Protein, Créatine 200 Mesh & Glutamine Kyowa. Expédition rapide CH & UE sans douane.',
+    intro: "Marvelous Nutrition est l'une des marques européennes phares distribuées par NutriFitness, reconnue pour ses formules pures, transparentes et hautement dosées destinées aux athlètes de force, bodybuilding et fitness. Notre catalogue rassemble plus de 25 références phares : ISO Bulk Whey Biologique, Muscles Whey Concentrée 2kg, El Toro 100% Beef Protein sans lactose, Créatine Monohydrate 200 Mesh, L-Glutamine Kyowa Quality® et pré-workouts Infected (avec ou sans stimulants). Grâce à notre double logistique — stock physique à Genève pour la Suisse et expédition directe depuis le Portugal pour l'Union Européenne — vous recevez vos produits Marvelous en 1 à 4 jours sans aucun frais de douane.",
+    highlights: [
+      {
+        title: 'Fabrication Européenne & Traçabilité',
+        detail: 'Formules élaborées au Portugal selon les normes UE et conformes OSAV/DFI pour la Suisse.'
+      },
+      {
+        title: 'Matières Premières Brevetées',
+        detail: 'L-Glutamine Kyowa Quality®, créatine micronisée 200 Mesh et whey microfiltrée sans charges inutiles.'
+      },
+      {
+        title: 'Stock Suisse & Europe Sans Douane',
+        detail: 'Expédié de Genève (1–2j CH) ou du Portugal (2–4j France, Belgique & UE) sans taxes surprises.'
+      },
+      {
+        title: 'Catalogue Complet (25+ Références)',
+        detail: 'Protéines whey & bœuf, créatines, pré-workouts sans stim, électrolytes Hydralytes et vitamines D3/K2.'
+      }
+    ],
+    comparisonRows: [
+      {
+        product: 'ISO Bulk Whey Biologique 2kg',
+        goal: 'Sèche & Muscle Sec',
+        keySpec: 'Whey Bio microfiltrée, sans arôme artificiel',
+        bestFor: 'Athlètes exigeants recherchant une pureté maximale'
+      },
+      {
+        product: 'Muscles Whey Concentrée 2kg',
+        goal: 'Prise de Masse & Récupération',
+        keySpec: 'Ultra-filtrée, riche en BCAA naturels, format 2kg économique',
+        bestFor: 'Usage quotidien au meilleur rapport qualité/prix'
+      },
+      {
+        product: 'El Toro 100% Beef Protein 1.8kg',
+        goal: 'Alternative Sans Lactose',
+        keySpec: 'Isolat de protéine de bœuf hydrolysée, 0 lactose, 0 graisse',
+        bestFor: 'Intolérants aux produits laitiers & digestion sensible'
+      },
+      {
+        product: 'Créatine Monohydrate 200 Mesh 300g',
+        goal: 'Force & Explosivité',
+        keySpec: 'Poudre micronisée ultra-fine, dissolution instantanée',
+        bestFor: 'Progression en force, puissance ATP et volume musculaire'
+      },
+      {
+        product: 'Infected Pre-Workout Sans Stimulant',
+        goal: 'Congestion & Focus Soir',
+        keySpec: 'Zéro caféine, haute dose citrulline & pump',
+        bestFor: 'Séances après 17h sans perturber le sommeil'
+      }
+    ],
+    buyingTips: [
+      {
+        title: 'Quelle protéine Marvelous choisir ?',
+        text: "Choisissez Muscles Whey 2kg pour un usage quotidien économique, ISO Bulk Bio si vous voulez zéro arôme artificiel, ou El Toro Beef Protein si vous digérez mal le lactose."
+      },
+      {
+        title: 'Le stack performance Marvelous',
+        text: "Associez Créatine Monohydrate 200 Mesh (5g/jour) + L-Glutamine Kyowa Quality® après l'entraînement et Hydralytes pendant les séances intenses pour maximiser force et récupération."
+      }
+    ],
     relevantCategories: [
       { name: 'Protéines & Whey', href: '/categorie/proteines/' },
       { name: 'Créatine Monohydrate', href: '/categorie/creatine/' },
@@ -46,16 +141,20 @@ export const ALL_BRANDS: BrandInfo[] = [
     ],
     faqs: [
       {
-        q: 'Où acheter les produits Marvelous Nutrition en Suisse ?',
-        a: 'Vous pouvez acheter l\'ensemble de la gamme Marvelous Nutrition directement chez NutriFitness, soit dans notre magasin physique au 34 Rue des Pâquis à 1201 Genève, soit sur notre boutique en ligne avec livraison en 1 à 2 jours.'
+        q: 'Où acheter Marvelous Nutrition en Europe et en Suisse sans frais de douane ?',
+        a: 'Chez NutriFitness.ch : vos commandes destinées à la Suisse sont expédiées depuis notre stock à Genève (1–2 jours), et vos commandes pour la France, la Belgique et l\'Union Européenne sont expédiées directement depuis notre entrepôt au Portugal (2–4 jours) sans aucun frais de douane.'
       },
       {
-        q: 'Les compléments Marvelous sont-ils conformes aux normes suisses ?',
-        a: 'Oui, tous les lots importés et distribués par NutriFitness respectent rigoureusement les normes de l\'Office fédéral de la sécurité alimentaire et des affaires vétérinaires (OSAV) et du DFI.'
+        q: 'Les compléments Marvelous Nutrition sont-ils conformes aux normes européennes et suisses ?',
+        a: 'Oui, chaque lot Marvelous est fabriqué en Europe selon les normes sanitaires UE et contrôlé conforme aux exigences suisses de l\'OSAV et du DFI.'
+      },
+      {
+        q: 'Quelle est la différence entre Marvelous Muscles Whey et El Toro Beef Protein ?',
+        a: 'Muscles Whey est une whey concentrée laitière très crémeuse idéale pour la majorité des sportifs, tandis qu\'El Toro est un isolat de protéine de bœuf hydrolysée garanti sans lactose et sans matières grasses.'
       },
       {
         q: 'Peut-on retirer les produits Marvelous en Click & Collect à Genève ?',
-        a: 'Absolument. Le Click & Collect est 100% gratuit en boutique au 34 Rue des Pâquis à Genève et vos commandes sont préparées sous 2 heures ouvrées.'
+        a: 'Oui, le Click & Collect est 100% gratuit à notre boutique du 34 Rue des Pâquis à Genève, avec préparation sous 2 heures ouvrées.'
       }
     ]
   },
@@ -67,14 +166,85 @@ export const ALL_BRANDS: BrandInfo[] = [
     logo: '/images/brands/logo-pronutrition.png',
     featured: true,
     indexable: true,
-    h1: 'Pronutrition en Suisse | NutriFitness',
-    metaTitle: 'Pronutrition Suisse : Farines d\'avoine, Snacks Keto & Diététique',
-    metaDescription: 'Découvrez la gamme Pronutrition en Suisse chez NutriFitness Genève. Farines d\'avoine aromatisées, alimentation keto et snacks diététiques. Expédition 1-2 jours.',
-    intro: "Pronutrition est la référence italienne de la nutrition sportive et de l'alimentation diététique fonctionnelle, distribuée à Genève par NutriFitness. Réputée pour ses farines d'avoine aromatisées aux saveurs authentiques, sa gamme exclusive de snacks keto faibles en glucides, ses crèmes de riz et ses stimulants précis comme la caféine pure, Pronutrition séduit les athlètes exigeants sur la composition nutritionnelle et le goût. Notre boutique référence plus de 20 produits de la marque, garantissant une alternative saine et gourmande pour vos collations et petits-déjeuners sportifs. Toutes les références importées sont vérifiées conformes aux réglementations suisses du DFI. Retrouvez la gamme Pronutrition dans notre magasin physique des Pâquis à Genève ou commandez en ligne avec une expédition prioritaire en 1 à 2 jours ouvrables sur l'ensemble du territoire helvétique.",
+    isFlagshipLanding: true,
+    originCountry: 'Italie (UE)',
+    tagline: 'Spécialiste italien de la nutrition fonctionnelle : Snacks Keto, Farines d\'Avoine micronisées, Berbérine & Micronutrition.',
+    targetKeywords: [
+      'pronutrition',
+      'pronutrition keto',
+      'pronutrition sandwich keto bar',
+      'farine avoine pronutrition',
+      'acheter pronutrition europe'
+    ],
+    h1: 'Pronutrition : Snacks Keto, Farines d\'Avoine & Santé (Suisse & Europe)',
+    metaTitle: 'Acheter Pronutrition | Snacks Keto, Avoine & Micronutrition (CH & Europe)',
+    metaDescription: 'Toute la gamme Pronutrition.it en Suisse et en Europe : Sandwich Keto Bar, Piadina Keto, Farine d\'avoine micronisée, Berbérine & Bromélaïne. Expédition rapide CH & UE sans douane.',
+    intro: "Pronutrition est la marque italienne de référence en nutrition sportive gourmande et diététique fonctionnelle, distribuée en Suisse et en Europe par NutriFitness. Plébiscitée pour ses collations low-carb et cétogènes (Sandwich Keto Bar, Piadina Keto Wrap), ses farines d'avoine micronisées aux saveurs italiennes authentiques et sa gamme santé haute précision (Berbérine pure, Bromélaïne 1000mg, Fer Liposomal, Magnésium Bisglycinate), Pronutrition permet de tenir sa diète sans jamais sacrifier le goût. Plus de 24 références sont disponibles immédiatement avec livraison rapide en Suisse (1–2j) et en Europe sans frais de douane.",
+    highlights: [
+      {
+        title: 'Leader Italien du Keto & Low-Carb',
+        detail: 'Barres sandwich, piadinas et préparations pancakes riches en protéines et pauvres en glucides.'
+      },
+      {
+        title: 'Micronutrition Clinique Ciblée',
+        detail: 'Berbérine pure (glycémie), Bromélaïne 1000mg (digestion), Fer Liposomal micro-encapsulé.'
+      },
+      {
+        title: 'Dissolution & Goût Authentique',
+        detail: 'Farines d\'avoine micronisées sans grumeaux et sachets d\'électrolytes Frutilù zéro sucre.'
+      },
+      {
+        title: 'Livraison Rapide Suisse & Europe',
+        detail: 'Expédition prioritaire en 1–2j en Suisse (Genève) et livraison directe UE sans frais de douane.'
+      }
+    ],
+    comparisonRows: [
+      {
+        product: 'Sandwich Keto Bar 55g',
+        goal: 'Collation Keto & Sèche',
+        keySpec: 'Biscuit protéiné très faible en glucides et sucres',
+        bestFor: 'Coupe-faim gourmand en régime cétogène ou déficit calorique'
+      },
+      {
+        product: 'Piadina Keto Wrap Protéiné 120g',
+        goal: 'Repas Low-Carb Rapide',
+        keySpec: 'Pain plat riche en fibres et protéines',
+        bestFor: 'Déjeuners et dîners sportifs contrôlés en glucides'
+      },
+      {
+        product: 'Farine d\'Avoine Micronisée 1kg',
+        goal: 'Énergie Durable & Masse',
+        keySpec: 'Glucides complexes à IG modéré, dissolution instantanée',
+        bestFor: 'Porridges, pancakes protéinés et shakers petit-déjeuner'
+      },
+      {
+        product: 'Berbérine Pure 60 Comprimés',
+        goal: 'Glycémie & Métabolisme',
+        keySpec: 'Extrait standardisé haute concentration',
+        bestFor: 'Optimisation de la sensibilité à l\'insuline et recomposition'
+      },
+      {
+        product: 'Bromélaïne Pure 1000mg 60 Tabs',
+        goal: 'Digestion & Récupération',
+        keySpec: 'Enzyme naturelle d\'ananas dosée à 1000mg',
+        bestFor: 'Confort digestif des repas riches en protéines'
+      }
+    ],
+    buyingTips: [
+      {
+        title: 'Réussir sa diète keto ou sèche sans frustration',
+        text: "Combinez les Piadina Keto pour vos repas salés et les Sandwich Keto Bar pour vos collations de 16h : vous gardez un apport protéique élevé avec un minimum de glucides nets."
+      },
+      {
+        title: 'Optimiser la digestion et la glycémie',
+        text: "La Berbérine Pronutrition se prend idéalement avant vos repas riches en glucides, tandis que la Bromélaïne 1000mg soutient la digestion des apports protéiques élevés."
+      }
+    ],
     relevantCategories: [
       { name: 'Snacks & Diététique', href: '/categorie/snacks-healthy-food/' },
+      { name: 'Vitamines & Minéraux', href: '/categorie/vitamines-mineraux/' },
       { name: 'Gainers & Masse', href: '/categorie/gainers-prise-de-masse/' },
-      { name: 'Pré-Workout & Énergie', href: '/categorie/pre-workout-energie/' }
+      { name: 'Pendant l\'Effort & Hydratation', href: '/categorie/pendant-effort-hydratation/' }
     ],
     relevantGuides: [
       { title: 'Petit-déjeuner et collations riches en protéines', href: '/blog/petit-dejeuner-collation-riche-en-proteines/' },
@@ -83,16 +253,16 @@ export const ALL_BRANDS: BrandInfo[] = [
     ],
     faqs: [
       {
-        q: 'Pourquoi choisir les farines d\'avoine Pronutrition ?',
-        a: 'Les farines d\'avoine Pronutrition sont finement micronisées pour une dissolution immédiate sans grumeaux, idéales pour préparer des pancakes protéinés ou des porridges sains riches en bêta-glucanes.'
+        q: 'Pourquoi les produits Pronutrition sont-ils réputés pour le régime cétogène (keto) ?',
+        a: 'Pronutrition a développé une gamme complète certifiée low-carb (Sandwich Keto Bar, Piadina Keto, croissants faibles en glucides) qui offre la texture de vrais aliments tout en maintenant la cétose.'
       },
       {
-        q: 'La gamme Pronutrition convient-elle au régime cétogène (keto) ?',
-        a: 'Oui, Pronutrition propose une ligne spécifique de produits à très faible teneur en glucides (croissants keto, piadinas, barres faibles en sucres) adaptée aux régimes cétogènes et low carb.'
+        q: 'Comment utiliser la farine d\'avoine micronisée Pronutrition ?',
+        a: 'Finement moulue, elle se mélange directement à froid dans un shaker avec votre whey, ou à chaud en 2 minutes pour préparer un porridge onctueux ou des pancakes protéinés.'
       },
       {
-        q: 'Les produits Pronutrition sont-ils en stock à Genève ?',
-        a: 'Oui, l\'intégralité des produits présentés sur le site est disponible dans notre boutique au 34 Rue des Pâquis à Genève ou livrable en 1 à 2 jours en Suisse.'
+        q: 'Livrez-vous Pronutrition en France, en Belgique et partout en Suisse ?',
+        a: 'Oui, NutriFitness expédie Pronutrition en 1–2 jours ouvrables en Suisse depuis Genève et dans toute l\'Europe sans frais de douane cachés.'
       }
     ]
   },
@@ -104,10 +274,80 @@ export const ALL_BRANDS: BrandInfo[] = [
     logo: '/images/brands/logo-bigman-nutrition.png',
     featured: true,
     indexable: true,
-    h1: 'BigMan Nutrition en Suisse | NutriFitness',
-    metaTitle: 'BigMan Nutrition Suisse : Whey, Creapure® & Acides Aminés',
-    metaDescription: 'Retrouvez BigMan Nutrition en Suisse chez NutriFitness Genève. Ultimate Whey, créatine Creapure, gainers et ashwagandha. Stock physique à Genève, livraison 1-2 jours.',
-    intro: "BigMan Nutrition est une marque européenne de référence réputée pour ses formules accessibles et généreuses adaptées à la musculation et aux sports d'endurance, distribuée à Genève par NutriFitness. Notre boutique référence une sélection rigoureuse de ses meilleures créations : poudres de protéines Ultimate Whey, créatine sous label haute pureté Creapure®, acides aminés EAA et BCAA fermentés, ainsi que des extraits adaptogènes comme l'Ashwagandha KSM-66®. Ces compléments respectent scrupuleusement les ordonnances fédérales de l'OSAV et offrent une assimilation digestive optimale. Avec plus de 14 produits disponibles, BigMan Nutrition permet à chaque pratiquant de construire un protocole de supplémentation complet et cohérent. Disponibles immédiatement en Click & Collect gratuit au 34 Rue des Pâquis ou en expédition rapide en 1 à 2 jours par La Poste Suisse.",
+    isFlagshipLanding: true,
+    originCountry: 'Espagne (UE)',
+    tagline: 'Nutrition sportive espagnole certifiée : Creapure®, Ashwagandha KSM-66®, Collagène Peptan® & Ultimate Whey.',
+    targetKeywords: [
+      'bigman nutrition',
+      'bigman creapure',
+      'bigman ultimate whey',
+      'bigman ashwagandha ksm 66',
+      'acheter bigman nutrition europe'
+    ],
+    h1: 'BigMan Nutrition : Whey, Creapure®, KSM-66® & EAA (Suisse & Europe)',
+    metaTitle: 'Acheter BigMan Nutrition | Ultimate Whey, Creapure® & KSM-66® (CH & UE)',
+    metaDescription: 'Découvrez BigMan Nutrition en Suisse et en Europe chez NutriFitness : Créatine Creapure®, Ultimate Whey 2kg, Ashwagandha KSM-66®, Peptan® Collagène & Glycine. Livraison CH & UE sans douane.',
+    intro: "BigMan Nutrition est une marque espagnole majeure en Europe, reconnue pour associer des matières premières brevetées de rang mondial (Creapure®, Ashwagandha KSM-66®, Peptan® Collagène) à des tarifs ultra-compétitifs. Chez NutriFitness, nous stockons 14 incontournables de la marque : Ultimate Whey 2kg, Créatine Creapure® 99.99%, Glycine pure, EAA 9 acides aminés essentiels, Farine de riz précuite et Furiux Mass Gainer 3kg. Commandez en ligne pour une expédition rapide en Suisse (1–2j depuis Genève) ou en Europe sans frais de douane.",
+    highlights: [
+      {
+        title: 'Labels Brevetés Reconnus',
+        detail: 'Creapure® (Allemagne), Ashwagandha KSM-66® (5% withanolides) et Peptides de Collagène Peptan®.'
+      },
+      {
+        title: 'Excellent Rapport Qualité / Prix',
+        detail: 'Formats généreux (Ultimate Whey 2kg, Furiux Gainer 3kg, Farine de riz 1.5kg) conçus pour durer.'
+      },
+      {
+        title: 'Gamme Santé & Récupération Complète',
+        detail: 'Pure Glycine (sommeil & collagène), L-Carnitine 3000mg shots, EAA et Aukan Pre-Workout.'
+      },
+      {
+        title: 'Expédition Express CH & UE',
+        detail: 'Stock disponible immédiatement à Genève (Suisse) et en Europe sans frais d\'importation.'
+      }
+    ],
+    comparisonRows: [
+      {
+        product: 'BigMan Creapure® Monohydrate 300g',
+        goal: 'Force & Pureté 99.99%',
+        keySpec: 'Label allemand Alzchem Creapure® certifié',
+        bestFor: 'Athlètes voulant la créatine la plus pure du marché'
+      },
+      {
+        product: 'Ultimate Whey Protein 2kg',
+        goal: 'Construction Musculaire',
+        keySpec: 'Concentré de whey crémeux riche en BCAA, format 2kg',
+        bestFor: 'Apport protéique quotidien au meilleur prix au kilo'
+      },
+      {
+        product: 'Ashwagandha KSM-66® 600mg',
+        goal: 'Stress, Cortisol & Sommeil',
+        keySpec: 'Extrait breveté spectre complet standardisé 5% withanolides',
+        bestFor: 'Récupération nerveuse et gestion du stress quotidien'
+      },
+      {
+        product: 'Peptan® Collagène Hydrolysé 300g',
+        goal: 'Articulations, Tendons & Peau',
+        keySpec: 'Peptides bioactifs Peptan® haute assimilation, goût citron',
+        bestFor: 'Prévention articulaire en musculation, running et crossfit'
+      },
+      {
+        product: 'Pure Glycine Poudre 300g',
+        goal: 'Sommeil Profond & Collagène',
+        keySpec: '100% L-Glycine pure sans additifs',
+        bestFor: 'Amélioration de la qualité du sommeil (3–5g le soir)'
+      }
+    ],
+    buyingTips: [
+      {
+        title: 'Pourquoi choisir BigMan pour vos basiques ?',
+        text: "BigMan utilise les mêmes ingrédients brevetés (Creapure®, KSM-66®, Peptan®) que les marques premium tout en maintenant un prix par portion particulièrement avantageux."
+      },
+      {
+        title: 'Protocole récupération nocturne BigMan',
+        text: "Associez Ashwagandha KSM-66® + 3 à 5g de Pure Glycine 30 minutes avant le coucher pour abaisser le cortisol et soutenir la régénération tendineuse et musculaire."
+      }
+    ],
     relevantCategories: [
       { name: 'Protéines & Whey', href: '/categorie/proteines/' },
       { name: 'Créatine Monohydrate', href: '/categorie/creatine/' },
@@ -121,16 +361,16 @@ export const ALL_BRANDS: BrandInfo[] = [
     ],
     faqs: [
       {
-        q: 'Quelle est la particularité de la créatine BigMan ?',
-        a: 'BigMan utilise pour sa créatine phare le label allemand breveté Creapure®, garantissant une pureté exceptionnelle de 99.99% exempte de résidus de synthèse.'
+        q: 'Quelle est la particularité de la créatine Creapure® de BigMan Nutrition ?',
+        a: 'Elle est fabriquée en Allemagne par Alzchem Trostberg avec une pureté certifiée de 99.99%, garantissant l\'absence de métaux lourds et de résidus de synthèse.'
       },
       {
-        q: 'Quels types de protéines BigMan trouve-t-on chez NutriFitness ?',
-        a: 'Nous stockons l\'Ultimate Whey (concentré de qualité supérieure) ainsi que l\'Iso Whey Zero, particulièrement appréciée en période de sèche pour son absence quasi totale de lactose et lipides.'
+        q: 'L\'Ashwagandha BigMan utilise-t-elle le vrai label KSM-66® ?',
+        a: 'Oui, chaque gélule contient de l\'extrait breveté KSM-66® issu uniquement de racines d\'ashwagandha, standardisé à 5% de withanolides.'
       },
       {
-        q: 'Quel est le délai de livraison des compléments BigMan en Suisse ?',
-        a: 'Les commandes validées avant 14h sont expédiées le jour même via La Poste Suisse (PostPac Priority) pour une livraison en 1 à 2 jours sans frais de douane.'
+        q: 'Quels sont les délais de livraison pour BigMan Nutrition en Suisse et en Europe ?',
+        a: 'Les commandes suisses validées avant 14h sont expédiées le jour même depuis Genève (1–2 jours). Les commandes vers la France, la Belgique et l\'UE sont livrées en 2–4 jours ouvrables sans frais de douane.'
       }
     ]
   },
@@ -142,14 +382,85 @@ export const ALL_BRANDS: BrandInfo[] = [
     logo: '/images/brands/logo-dirty-squads.png',
     featured: true,
     indexable: true,
-    h1: 'Dirty Squads en Suisse | NutriFitness',
-    metaTitle: 'Dirty Squads Suisse : Iso 90X CFM, Cluster Dextrin & Force',
-    metaDescription: 'Achetez Dirty Squads en Suisse chez NutriFitness Genève. Iso 90X CFM, Cluster Dex, Creapure et acides aminés pour athlètes. Retrait 2h ou livraison 1-2 jours.',
-    intro: "Dirty Squads est une marque résolument tournée vers la nutrition sportive de haute intensité et le bodybuilding exigeant, distribuée à Genève par NutriFitness. Conçue pour répondre aux attentes des athlètes recherchant des concentrations maximales en principes actifs, elle se distingue notamment par son isolate de pointe Iso 90X CFM microfiltrée à froid, sa créatine Creapure®, ses glucides techniques en grappes hautement ramifiées Dirty Cluster Dex et ses complexes thermogéniques pour la sèche. Dans notre boutique des Pâquis et sur notre shop en ligne, nous stockons 16 références de la marque, toutes conformes aux normes suisses et exemptes de substances prohibées. Profitez de conseils personnalisés sur la gamme Dirty Squads directement à Genève ou commandez en ligne pour une livraison sécurisée en 1 à 2 jours sans frais de douane.",
+    isFlagshipLanding: true,
+    originCountry: 'Europe (UE)',
+    tagline: 'Nutrition hardcore & bodybuilding de précision : ISO 90X CFM, ISO 80X Grass-Fed, Cluster Dextrin® & Creapure®.',
+    targetKeywords: [
+      'dirty squads',
+      'dirty squads iso 90x cfm',
+      'dirty squads iso 80x grass fed',
+      'dirty squads cluster dextrin',
+      'dirty whey'
+    ],
+    h1: 'Dirty Squads : ISO 90X CFM, Cluster Dextrin® & Creapure® (Suisse & Europe)',
+    metaTitle: 'Acheter Dirty Squads | ISO 90X CFM, Grass-Fed & Cluster Dextrin® (CH & UE)',
+    metaDescription: 'Commandez Dirty Squads en Suisse et en Europe : Isolat ISO 90X CFM 90% sans lactose, Whey Grass-Fed ISO 80X 2kg, Cluster Dextrin® 1kg, Amino X9 EAA & Creapure®. Livraison rapide sans douane.',
+    intro: "Dirty Squads s'adresse aux athlètes de musculation, crossfit et sports de force qui refusent les compromis sur la qualité des matières premières. La marque se démarque par ses formulations ultra-techniques : l'isolat de whey ISO 90X CFM microfiltré à froid (90% de protéines, sans lactose), la whey de pâturage ISO 80X Grass-Fed 2kg, la dextrine cyclique pure Cluster Dextrin® 1kg pour les séances longues, la matrice 9 EAA Amino X9 et la créatine allemande Creapure®. Nos 16 références Dirty Squads sont expédiées rapidement en Suisse (Genève) et dans toute l'Europe sans frais de douane.",
+    highlights: [
+      {
+        title: 'Filtration à Froid CFM & Grass-Fed',
+        detail: 'ISO 90X CFM (90% de protéines sans lactose) et ISO 80X issue de lait de vaches nourries à l\'herbe.'
+      },
+      {
+        title: 'Intra-Workout Haute Performance',
+        detail: 'Cluster Dextrin® 1kg (vidange gastrique ultra-rapide) + Amino X9 (9 acides aminés essentiels).'
+      },
+      {
+        title: 'Pureté Creapure® 99.99%',
+        detail: 'Créatine monohydrate labellisée allemande et formules sèches Fat Burn Thermo dosées avec précision.'
+      },
+      {
+        title: 'Double Stock Suisse & UE',
+        detail: 'Livraison 1–2j en Suisse (Genève) et expédition directe UE (2–4j) zéro frais de douane.'
+      }
+    ],
+    comparisonRows: [
+      {
+        product: 'ISO 90X CFM Isolat de Whey 1kg',
+        goal: 'Sèche & Digestion Zéro Lactose',
+        keySpec: '90% protéines microfiltrées à froid CFM, sans lactose',
+        bestFor: 'Définition musculaire, assimilation rapide et estomacs sensibles'
+      },
+      {
+        product: 'ISO 80X Whey Grass-Fed 2kg',
+        goal: 'Prise de Muscle Qualité',
+        keySpec: 'Protéine de lactosérum de pâturage (Grass-Fed), format 2kg',
+        bestFor: 'Athlètes privilégiant un lait de pâturage riche en acides aminés'
+      },
+      {
+        product: 'Cluster Dextrin® Pure 1kg',
+        goal: 'Énergie Intra-Workout',
+        keySpec: 'Dextrine cyclique hautement ramifiée (HBCD), faible osmolarité',
+        bestFor: 'Séances intenses >60 min sans aucun ballonnement gastrique'
+      },
+      {
+        product: 'Amino X9 EAA + BCAA 300g',
+        goal: 'Anti-Catabolisme & Récupération',
+        keySpec: 'Spectre complet des 9 acides aminés essentiels',
+        bestFor: 'Boisson intra-entraînement couplée à la Cluster Dextrin®'
+      },
+      {
+        product: 'Creapure® Créatine Pure 300g',
+        goal: 'Force Maximale & ATP',
+        keySpec: 'Label Creapure® Allemagne, pureté 99.99%',
+        bestFor: 'Gains de force durables et saturation musculaire propre'
+      }
+    ],
+    buyingTips: [
+      {
+        title: 'ISO 90X CFM vs ISO 80X Grass-Fed',
+        text: "Prenez ISO 90X CFM en sèche ou si vous êtes sensible au lactose (90% de protéines pures). Prenez ISO 80X Grass-Fed 2kg si vous cherchez un format économique de très haute qualité laitière pour l'année."
+      },
+      {
+        title: 'Le duo intra-workout des compétiteurs',
+        text: "Mélangez 25 à 50g de Cluster Dextrin® avec 1 dose d'Amino X9 EAA dans 750 ml d'eau pendant vos grosses séances (jambes, dos) pour maintenir votre explosivité du début à la fin."
+      }
+    ],
     relevantCategories: [
       { name: 'Protéines & Whey', href: '/categorie/proteines/' },
       { name: 'Pendant l\'Effort & Hydratation', href: '/categorie/pendant-effort-hydratation/' },
-      { name: 'Créatine Monohydrate', href: '/categorie/creatine/' }
+      { name: 'Créatine Monohydrate', href: '/categorie/creatine/' },
+      { name: 'Acides Aminés & BCAA', href: '/categorie/acides-amines-recuperation/' }
     ],
     relevantGuides: [
       { title: 'Comment bien choisir sa whey : étiquette et prix', href: '/blog/comment-choisir-sa-whey-etiquette-prix/' },
@@ -158,16 +469,16 @@ export const ALL_BRANDS: BrandInfo[] = [
     ],
     faqs: [
       {
-        q: 'Qu\'est-ce que la technologie CFM utilisée dans l\'Iso 90X Dirty Squads ?',
-        a: 'La microfiltration à flux croisé (CFM) est un procédé de filtration mécanique doux et à basse température qui préserve l\'intégralité des fractions protéiques bioactives sans dénaturation.'
+        q: 'Qu\'est-ce que la technologie CFM dans l\'ISO 90X Dirty Squads ?',
+        a: 'La microfiltration à flux croisé (CFM) filtre le lactosérum à basse température par procédé mécanique doux, éliminant lactose et lipides tout en préservant les fractions bioactives natives de la protéine.'
       },
       {
-        q: 'À quoi sert la Cluster Dextrin® de Dirty Squads ?',
-        a: 'C\'est un glucide hautement ramifié à haute masse moléculaire et faible osmolarité, permettant une vidange gastrique ultra-rapide et un apport énergétique continu sans lourdeur digestive.'
+        q: 'À quoi sert la Cluster Dextrin® Dirty Squads pendant l\'entraînement ?',
+        a: 'C\'est un glucide technique à très faible osmolarité qui quitte l\'estomac rapidement pour fournir une énergie stable aux muscles sans pic brutal d\'insuline ni inconfort digestif.'
       },
       {
-        q: 'Où tester les produits Dirty Squads à Genève ?',
-        a: 'Rendez-vous dans notre boutique au 34 Rue des Pâquis, 1201 Genève, pour découvrir les formats et bénéficier des conseils avisés de notre équipe.'
+        q: 'Les produits Dirty Squads sont-ils livrés en France et en Europe sans frais de douane ?',
+        a: 'Oui. Nos commandes suisses partent de Genève (1–2j) et nos commandes pour la France, la Belgique et l\'UE sont expédiées depuis notre plateforme européenne sans frais de douane.'
       }
     ]
   },
@@ -179,10 +490,69 @@ export const ALL_BRANDS: BrandInfo[] = [
     logo: '/images/brands/logo-applied-nutrition.png',
     featured: true,
     indexable: true,
-    h1: 'Applied Nutrition en Suisse | NutriFitness',
-    metaTitle: 'Applied Nutrition Suisse : ABE Pre-Workout & Créatine Pure',
-    metaDescription: 'Applied Nutrition chez NutriFitness Genève. Booster ABE All Black Everything, créatine monohydrate micronisée et zinc chélaté. Stock suisse, envoi 1-2 jours.',
-    intro: "Originaire du Royaume-Uni et adoptée par les athlètes d'élite à travers l'Europe, Applied Nutrition formule des compléments certifiés d'une rigueur exemplaire, distribués à Genève par NutriFitness. Dans notre magasin suisse, nous mettons à l'honneur leurs produits phares : le pré-workout mythique ABE (All Black Everything) reconnu pour son focus mental incomparable, leur créatine monohydrate micronisée pure et leur zinc bisglycinate hautement biodisponible. Chaque formule bénéficie de contrôles de fabrication rigoureux conformes aux standards de l'OSAV et du DFI en Suisse. Disponibles en retrait 2 heures à notre boutique physique de la Rue des Pâquis ou en expédition express dans toute la Suisse via PostPac Priority, les compléments Applied Nutrition garantissent une efficacité sans compromis pour vos entraînements les plus rudes.",
+    isFlagshipLanding: true,
+    originCountry: 'Royaume-Uni (UK)',
+    tagline: 'La référence britannique des athlètes d\'élite : Pre-Workout ABE (All Black Everything), ABE Energy Drink & Créatine Pure.',
+    targetKeywords: [
+      'applied nutrition',
+      'abe pre workout',
+      'abe energy drink',
+      'pre workout abe',
+      'applied nutrition creatine',
+      'acheter applied nutrition europe'
+    ],
+    h1: 'Applied Nutrition : ABE Pre-Workout, ABE Drink & Créatine (Suisse & Europe)',
+    metaTitle: 'Acheter Applied Nutrition ABE Pre-Workout & Créatine | Livraison CH & Europe',
+    metaDescription: 'Commandez Applied Nutrition en Suisse et en Europe : booster ABE Ultimate Pre-Workout 315g, canettes ABE Energy Drink zéro sucre et Créatine Monohydrate Pure 250g. Expédition rapide CH & UE sans douane.',
+    intro: "Née au Royaume-Uni et distribuée dans plus de 65 pays, Applied Nutrition est devenue une icône européenne grâce à son pré-workout légendaire ABE (All Black Everything) et ses standards de fabrication certifiés (ISO 22000, BRC, GMP). Chez NutriFitness, nous proposons les bestsellers les plus recherchés de la marque — ABE Ultimate Pre-Workout 315g, ABE Energy Drink canette 330ml zéro sucre et Créatine Monohydrate Pure 250g — en stock vérifié avec expédition rapide en Suisse (1–2 jours) et dans toute l'Europe sans frais de douane.",
+    highlights: [
+      {
+        title: 'ABE : Le Pre-Workout N°1 au UK',
+        detail: 'Synergie puissante de citrulline malate, bêta-alanine, créatine, caféine et vitamines B3/B12.'
+      },
+      {
+        title: 'Contrôle Qualité Certifié',
+        detail: 'Production britannique sous normes ISO 22000 / GMP avec traçabilité stricte des lots.'
+      },
+      {
+        title: 'Format Poudre & Prêt-à-Boire (RTD)',
+        detail: 'Choisissez ABE 315g pour 30 séances intenses ou ABE Energy Drink 330ml zéro sucre à emporter.'
+      },
+      {
+        title: 'Stock Immédiat Sans Frais de Douane',
+        detail: 'Fini les taxes d\'importation UK : expédition directe depuis Genève (CH) ou l\'UE.'
+      }
+    ],
+    comparisonRows: [
+      {
+        product: 'ABE Ultimate Pre-Workout 315g',
+        goal: 'Énergie, Focus & Congestion',
+        keySpec: '30 doses : citrulline, bêta-alanine, créatine, caféine + TeaCrine®',
+        bestFor: 'Séances de force et musculation à haute intensité'
+      },
+      {
+        product: 'ABE Energy Drink Canette 330ml',
+        goal: 'Boost Prêt-à-Boire Zéro Sucre',
+        keySpec: '200mg caféine, citrulline, bêta-alanine, 0 sucre, vitamines B',
+        bestFor: 'Énergie immédiate avant la salle ou en déplacement'
+      },
+      {
+        product: 'Applied Nutrition Créatine Pure 250g',
+        goal: 'Force & Puissance Musculaire',
+        keySpec: '100% créatine monohydrate micronisée sans arôme (50 doses)',
+        bestFor: 'Cure quotidienne pure facile à mélanger à la whey ou à ABE'
+      }
+    ],
+    buyingTips: [
+      {
+        title: 'Bien doser ABE Ultimate Pre-Workout',
+        text: "Si vous débutez avec ABE, commencez par une demi-dosette (5g) 15 à 20 minutes avant votre séance pour évaluer votre tolérance à la caféine et aux picotements bénins de la bêta-alanine."
+      },
+      {
+        title: 'Évitez les frais de douane post-Brexit',
+        text: "Commander Applied Nutrition directement depuis le Royaume-Uni expose aux frais de dédouanement. Chez NutriFitness, les lots sont déjà dédouanés en Suisse et en UE."
+      }
+    ],
     relevantCategories: [
       { name: 'Pré-Workout & Énergie', href: '/categorie/pre-workout-energie/' },
       { name: 'Créatine Monohydrate', href: '/categorie/creatine/' },
@@ -195,16 +565,16 @@ export const ALL_BRANDS: BrandInfo[] = [
     ],
     faqs: [
       {
-        q: 'Pourquoi le pré-workout ABE d\'Applied Nutrition est-il si réputé ?',
-        a: 'ABE associe caféine, théacrine, bêta-alanine et citrulline malate dans des ratios scientifiquement validés pour booster la vigilance, l\'endurance musculaire et la congestion.'
+        q: 'Pourquoi le pré-workout ABE d\'Applied Nutrition est-il aussi populaire en Europe ?',
+        a: 'ABE combine les ingrédients les plus étudiés (citrulline malate, bêta-alanine, créatine, caféine et vitamines B) dans une formule lisible et efficace, avec des saveurs très appréciées.'
       },
       {
-        q: 'La créatine Applied Nutrition est-elle sans arôme ?',
-        a: 'Oui, elle est 100% pure et sans arôme, ce qui permet de l\'intégrer facilement dans de l\'eau, un jus de fruits ou votre shaker de protéines sans en altérer le goût.'
+        q: 'Quelle est la différence entre ABE en poudre 315g et ABE Energy Drink 330ml ?',
+        a: 'La poudre 315g offre 30 portions complètes et modulables au meilleur coût par séance ; la canette 330ml zéro sucre est une version prête à boire pratique avant l\'entraînement ou en journée.'
       },
       {
-        q: 'Les produits Applied Nutrition sont-ils dédouanés pour la Suisse ?',
-        a: 'Oui, toutes nos références sont déjà physiquement en Suisse à Genève. Vous ne payez aucun frais de douane ni taxe supplémentaire lors de la livraison.'
+        q: 'Y a-t-il des frais de douane UK si je commande Applied Nutrition chez NutriFitness ?',
+        a: 'Non. Tous nos produits Applied Nutrition sont déjà importés et dédouanés dans nos stocks en Suisse (Genève) et en Europe.'
       }
     ]
   },
@@ -250,12 +620,13 @@ export const ALL_BRANDS: BrandInfo[] = [
     logo: '/images/brands/logo-body-attack.png',
     featured: true,
     indexable: true,
-    h1: 'Body Attack en Suisse | NutriFitness',
-    metaTitle: 'Body Attack Suisse : Beurre de Cacahuète Pur & Nutrition Sportive',
-    metaDescription: 'Achetez la marque allemande Body Attack en Suisse chez NutriFitness Genève. Beurre de cacahuète 100% pur, protéines et nutrition saine. Stock en Suisse.',
-    intro: "Marque historique de la nutrition sportive allemande, Body Attack est reconnue pour sa maîtrise des procédés de fabrication et la qualité irréprochable de ses ingrédients, distribuée à Genève par NutriFitness. Nous avons sélectionné pour notre communauté helvétique ses références les plus plébiscitées, notamment son beurre de cacahuète 100% pur sans huile de palme ni sucres ajoutés, idéal pour enrichir les collations en bons lipides et protéines végétales. Répondant aux standards de pureté les plus stricts et conformes aux réglementations suisses de l'OSAV, les produits Body Attack allient plaisir gustatif et valeurs nutritionnelles optimales. Venez les découvrir au magasin physique de Genève ou commandez-les en ligne avec expédition 1-2 jours par La Poste Suisse.",
+    h1: 'Body Attack : Nutrition Sportive Allemande (Suisse & Europe)',
+    metaTitle: 'Body Attack Suisse & Europe : Zinc Bisglycinate & Nutrition Saine',
+    metaDescription: 'Achetez la marque allemande Body Attack en Suisse et en Europe chez NutriFitness. Qualité ISO/IFS allemande, Zinc Bisglycinate & beurre de cacahuète pur. Stock CH & UE.',
+    intro: "Marque historique de la nutrition sportive allemande, Body Attack est reconnue pour sa maîtrise des procédés de fabrication ISO/IFS et la qualité irréprochable de ses ingrédients. Chez NutriFitness, nous sélectionnons leurs références les plus fiables pour nos clients en Suisse et en Europe, livrées rapidement sans frais de douane.",
     relevantCategories: [
       { name: 'Snacks & Diététique', href: '/categorie/snacks-healthy-food/' },
+      { name: 'Vitamines & Minéraux', href: '/categorie/vitamines-mineraux/' },
       { name: 'Protéines & Whey', href: '/categorie/proteines/' }
     ],
     relevantGuides: [
@@ -264,16 +635,12 @@ export const ALL_BRANDS: BrandInfo[] = [
     ],
     faqs: [
       {
-        q: 'Le beurre de cacahuète Body Attack contient-il des additifs ?',
-        a: 'Non, il est élaboré exclusivement à partir de cacahuètes 100% grillées, sans sel ajouté, sans sucre et sans huile de palme.'
-      },
-      {
         q: 'Quelle est la provenance des produits Body Attack ?',
         a: 'Body Attack est un fabricant allemand réputé appliquant les normes de fabrication ISO et IFS parmi les plus exigeantes d\'Europe.'
       },
       {
-        q: 'Comment retirer Body Attack à Genève ?',
-        a: 'Commandez sur nutrifitness.ch et optez pour le Click & Collect : votre produit est réservé sous 2h à la boutique de la Rue des Pâquis.'
+        q: 'Comment commander Body Attack en Suisse ou en Europe ?',
+        a: 'Commandez sur nutrifitness.ch pour une expédition rapide en 1–2 jours en Suisse ou une livraison européenne sans frais de douane, ou optez pour le Click & Collect 2h à Genève.'
       }
     ]
   },
@@ -285,10 +652,10 @@ export const ALL_BRANDS: BrandInfo[] = [
     logo: '/images/brands/logo-optimum-nutrition.png',
     featured: true,
     indexable: true,
-    h1: 'Optimum Nutrition en Suisse | NutriFitness',
-    metaTitle: 'Optimum Nutrition Suisse : Gold Standard 100% Whey à Genève',
-    metaDescription: 'Achetez Optimum Nutrition Gold Standard 100% Whey en Suisse chez NutriFitness Genève. Référence mondiale de la protéine. Stock à Genève, livraison 1-2 jours.',
-    intro: "Véritable pionnier mondial de la nutrition pour sportifs, Optimum Nutrition (ON) est le créateur de la célèbre Gold Standard 100% Whey, la protéine la plus vendue et récompensée à l'international, distribuée à Genève par NutriFitness. Reconnue pour sa miscibilité instantanée, son profil en acides aminés exceptionnel riche en BCAA naturels et sa digestibilité sans faille, la formule Gold Standard constitue une référence absolue pour la récupération musculaire après l'effort. Chez NutriFitness, nous garantissons l'authenticité et la traçabilité suisse de ce classique incontournable, conforme aux ordonnances fédérales de l'OSAV. Disponible en stock physique dans notre boutique genevoise des Pâquis pour un retrait en Click & Collect en 2h ou en livraison 1-2 jours dans toute la Suisse.",
+    h1: 'Optimum Nutrition : Gold Standard 100% Whey (Suisse & Europe)',
+    metaTitle: 'Acheter Optimum Nutrition Gold Standard 100% Whey | Suisse & Europe',
+    metaDescription: 'Achetez Optimum Nutrition Gold Standard 100% Whey authentique en Suisse et en Europe chez NutriFitness. 24g de protéines & 5.5g BCAA par dose. Stock vérifié, livraison rapide.',
+    intro: "Véritable pionnier mondial de la nutrition pour sportifs, Optimum Nutrition (ON) est le créateur de la célèbre Gold Standard 100% Whey, la protéine la plus vendue et récompensée au monde. Reconnue pour sa miscibilité instantanée, son profil riche en BCAA naturels (5.5g/dose) et sa digestibilité irréprochable, elle est disponible authentique et dédouanée chez NutriFitness pour la Suisse et l'Europe.",
     relevantCategories: [
       { name: 'Protéines & Whey', href: '/categorie/proteines/' }
     ],
@@ -303,7 +670,7 @@ export const ALL_BRANDS: BrandInfo[] = [
       },
       {
         q: 'Le produit vendu est-il authentique ?',
-        a: 'Oui, NutriFitness s\'approvisionne exclusivement auprès du réseau de distribution officiel officiel en Suisse avec scellé d\'origine intact.'
+        a: 'Oui, NutriFitness s\'approvisionne exclusivement auprès du réseau de distribution officiel avec scellé d\'origine intact.'
       },
       {
         q: 'Quel est le mode d\'emploi recommandé pour la whey ON ?',
@@ -311,7 +678,6 @@ export const ALL_BRANDS: BrandInfo[] = [
       }
     ]
   },
-
   {
     name: 'Ghost',
     displayName: 'Ghost Lifestyle',
@@ -320,30 +686,84 @@ export const ALL_BRANDS: BrandInfo[] = [
     logo: '/images/brands/logo-ghost-lifestyle.png',
     featured: true,
     indexable: true,
-    h1: 'Ghost Lifestyle en Suisse | NutriFitness',
-    metaTitle: 'Ghost Lifestyle Suisse : Whey & Nutrition Sportive Transparente',
-    metaDescription: 'Achetez Ghost Lifestyle en Suisse chez NutriFitness Genève. Formules 100% transparentes, goût inimitable et qualité premium. Stock physique à Genève.',
-    intro: "Ghost Lifestyle a révolutionné l'industrie de la nutrition sportive avec son engagement total de transparence (formules 100% ouvertes sans complexes propriétaires) et ses arômes légendaires, distribuée à Genève par NutriFitness. Réputée pour ses protéines whey combinant isolate et concentré de haute qualité ainsi que pour ses packagings modernes, Ghost s'adresse aux sportifs qui exigent à la fois le plaisir et des ingrédients documentés. Dans notre shop de Genève, nous sélectionnons leurs meilleures références certifiées conformes aux exigences sanitaires suisses. Venez échanger avec notre équipe au 34 Rue des Pâquis ou commandez directement sur nutrifitness.ch pour bénéficier de notre livraison express en 1 à 2 jours ouvrables partout en Suisse.",
+    isFlagshipLanding: true,
+    originCountry: 'États-Unis (Import Officiel UE/CH)',
+    tagline: 'La marque culte 100% transparente : Ghost Legend Pre-Workout & Ghost 100% Whey aux saveurs iconiques.',
+    targetKeywords: [
+      'ghost pre workout',
+      'ghost whey',
+      'ghost protein',
+      'ghost legend pre workout',
+      'ghost supplements europe',
+      'acheter ghost lifestyle suisse europe'
+    ],
+    h1: 'Ghost Lifestyle : Ghost Whey & Pre-Workout Legend (Suisse & Europe)',
+    metaTitle: 'Acheter Ghost Lifestyle | Ghost Whey & Pre-Workout (Suisse & Europe)',
+    metaDescription: 'Commandez Ghost Lifestyle authentique en Suisse et en Europe : Ghost 100% Whey Cereal Milk & Ghost Pre-Workout 645g. Étiquette 100% transparente, stock dédouané CH & UE.',
+    intro: "Ghost Lifestyle a bouleversé la nutrition sportive mondiale grâce à deux engagements forts : des étiquettes 100% transparentes (aucun mélange propriétaire caché — chaque milligramme d'actif est affiché) et des saveurs légendaires comme Cereal Milk. Chez NutriFitness, vous accédez aux références cultes Ghost Whey Protein et Ghost Pre-Workout déjà importées et dédouanées, avec expédition rapide en Suisse (1–2j) et en Europe sans frais de douane ni attente d'import US.",
+    highlights: [
+      {
+        title: 'Étiquette 100% Transparente',
+        detail: 'Dosage exact de chaque protéine (isolat, concentré, hydrolysat) et de chaque actif pré-workout.'
+      },
+      {
+        title: 'Saveurs Iconiques & Plaisir',
+        detail: 'Arômes signature (Cereal Milk, collaborations exclusives) sans sacrifier les macros.'
+      },
+      {
+        title: 'Enzymes Digestives Incluses',
+        detail: 'Ghost Whey intègre des enzymes digestives pour une assimilation fluide sans lourdeur.'
+      },
+      {
+        title: 'Déjà Dédouané en Suisse & UE',
+        detail: 'Évitez les frais de port US et la douane : expédition rapide depuis nos stocks européens et suisses.'
+      }
+    ],
+    comparisonRows: [
+      {
+        product: 'Ghost 100% Whey Protein 918g',
+        goal: 'Récupération & Plaisir Quotidien',
+        keySpec: '25g de protéines/dose (Isolat + Concentré + Hydrolysat) + enzymes',
+        bestFor: 'Sportifs exigeants sur le goût et la transparence totale de l\'étiquette'
+      },
+      {
+        product: 'Ghost Pre-Workout 645g',
+        goal: 'Énergie, Pump & Focus Mental',
+        keySpec: 'Formule transparente haute dose citrulline, bêta-alanine & nootropiques',
+        bestFor: 'Entraînements intenses nécessitant un boost net sans crash'
+      }
+    ],
+    buyingTips: [
+      {
+        title: 'Comment vérifier l\'authenticité de votre pot Ghost ?',
+        text: "Ghost Lifestyle fait l'objet de ruptures fréquentes en Europe. En achetant chez NutriFitness, vous recevez des pots officiels scellés, déjà contrôlés et conformes aux normes européennes et suisses."
+      },
+      {
+        title: 'Tirer le meilleur de Ghost 100% Whey',
+        text: "Sa texture onctueuse se prête aussi bien au shaker post-séance (200 ml d'eau fraîche) qu'aux porridges d'avoine ou recettes de pancakes protéinés."
+      }
+    ],
     relevantCategories: [
       { name: 'Protéines & Whey', href: '/categorie/proteines/' },
       { name: 'Pré-Workout & Énergie', href: '/categorie/pre-workout-energie/' }
     ],
     relevantGuides: [
       { title: 'Comment bien choisir sa whey : étiquette et prix', href: '/blog/comment-choisir-sa-whey-etiquette-prix/' },
-      { title: 'Whey isolate ou concentrée : laquelle choisir ?', href: '/blog/whey-isolate-ou-concentree/' }
+      { title: 'Whey isolate ou concentrée : laquelle choisir ?', href: '/blog/whey-isolate-ou-concentree/' },
+      { title: 'Pré-workout : comment bien le choisir ?', href: '/blog/pre-workout-comment-choisir/' }
     ],
     faqs: [
       {
-        q: 'Que signifie « étiquette 100% transparente » chez Ghost ?',
-        a: 'Ghost divulgue le dosage exact de chaque source de protéine et ingrédient actif sur son étiquette, sans cacher les proportions derrière un mélange exclusif.'
+        q: 'Que signifie « étiquette 100% transparente » chez Ghost Lifestyle ?',
+        a: 'Ghost divulgue la quantité exacte de chaque source de protéine (isolat, concentré, hydrolysat) et de chaque ingrédient actif de ses pré-workouts, sans jamais masquer les dosages derrière un complexe propriétaire.'
       },
       {
-        q: 'Les enzymes digestives sont-elles incluses ?',
-        a: 'Oui, Ghost incorpore des enzymes digestives spécifiques (DigeZyme®) pour optimiser l\'assimilation et le confort d\'absorption.'
+        q: 'Où acheter Ghost Whey et Ghost Pre-Workout en Europe sans frais de douane US ?',
+        a: 'Sur NutriFitness.ch : nos références Ghost sont déjà importées et stockées localement pour une livraison rapide en Suisse (1–2 jours) et en Europe sans taxe d\'importation américaine.'
       },
       {
-        q: 'Comment commander Ghost Lifestyle en Suisse sans frais de douane ?',
-        a: 'En commandant chez NutriFitness : nos stocks sont situés à Genève, ce qui élimine les frais d\'importation et taxes surprises.'
+        q: 'Ghost 100% Whey contient-elle des enzymes digestives ?',
+        a: 'Oui, Ghost ajoute un complexe d\'enzymes digestives (protéases, bromélaïne) pour favoriser une digestion légère et une assimilation optimale.'
       }
     ]
   },
@@ -496,4 +916,3 @@ export function getBrandBySlug(slug: string): BrandInfo | undefined {
 export function getIndexableBrands(): BrandInfo[] {
   return ALL_BRANDS.filter(b => b.indexable);
 }
-

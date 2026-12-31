@@ -22,9 +22,19 @@ const verification = (googleVerification || bingVerification)
   : undefined;
 
 export const metadata: Metadata = {
-  title: 'Nutrition Sportive & Protéines en Suisse | NutriFitness.ch',
-  description: 'Boutique de nutrition sportive à Genève et en ligne. Découvrez nos protéines whey, créatine, pré-workouts et vitamines. Consultez les disponibilités, conditions de livraison et options de retrait par produit.',
+  title: 'Nutrition Sportive, Whey & Créatine Suisse & Europe | NutriFitness.ch',
+  description: 'Achetez vos protéines whey isolate, créatine Creapure®, pré-workouts et vitamines en Suisse et en Europe. Expédition rapide depuis Genève (CH) ou le Portugal (UE) sans frais de douane.',
   metadataBase: new URL('https://nutrifitness.ch'),
+  alternates: {
+    canonical: 'https://nutrifitness.ch/',
+    languages: {
+      'fr-CH': 'https://nutrifitness.ch/',
+      'fr-FR': 'https://nutrifitness.ch/',
+      'fr-BE': 'https://nutrifitness.ch/',
+      'fr-LU': 'https://nutrifitness.ch/',
+      'x-default': 'https://nutrifitness.ch/',
+    },
+  },
   icons: {
     icon: [
       { url: '/icon.svg', type: 'image/svg+xml' },
@@ -34,17 +44,18 @@ export const metadata: Metadata = {
     apple: '/icon.svg',
   },
   openGraph: {
-    title: 'NutriFitness.ch — Nutrition Sportive Suisse',
-    description: 'Protéines whey, créatine, pré-workouts et vitamines à découvrir chez NutriFitness à Genève. Disponibilités, livraison et retrait selon les produits.',
+    title: 'NutriFitness.ch — Nutrition Sportive, Whey & Créatine Suisse & Europe',
+    description: 'Protéines whey isolate, créatine Creapure®, pré-workouts ABE & Ghost, et compléments certifiés. Stock Suisse (Genève) & Europe (Portugal), zéro frais de douane.',
     siteName: 'NutriFitness.ch',
     locale: 'fr_CH',
+    alternateLocale: ['fr_FR', 'fr_BE'],
     type: 'website',
     images: ['https://nutrifitness.ch/images/brand/logo.png'],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'NutriFitness.ch — Nutrition Sportive Suisse',
-    description: 'Protéines whey, créatine, pré-workouts et vitamines à découvrir chez NutriFitness à Genève. Disponibilités, livraison et retrait selon les produits.',
+    title: 'NutriFitness.ch — Nutrition Sportive Suisse & Europe',
+    description: 'Protéines whey isolate, créatine Creapure®, pré-workouts et vitamines. Expédition rapide CH & UE sans frais de douane.',
     images: ['https://nutrifitness.ch/images/brand/logo.png'],
   },
   robots: process.env.VERCEL_ENV === 'preview'
@@ -62,9 +73,8 @@ export default function RootLayout({
   const webSchema = website();
 
   return (
-    <html lang="fr-CH" className="dark">
+    <html lang="fr" className="dark">
       <head>
-        <meta name="google" content="notranslate" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
