@@ -1,4 +1,5 @@
 import { BLOG_POSTS_2027 } from './blog2027';
+import { BLOG_POSTS_VS_2027 } from './blogVs2027';
 
 export interface BlogFaq {
   question: string;
@@ -56,6 +57,7 @@ export interface BlogPost {
 }
 
 export const BLOG_POSTS: BlogPost[] = [
+  ...BLOG_POSTS_VS_2027,
   ...BLOG_POSTS_2027,
   {
     id: 1,
